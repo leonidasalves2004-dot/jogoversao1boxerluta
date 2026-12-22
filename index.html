@@ -370,54 +370,124 @@
       display: none;
       margin-top: 10px;
       gap: 10px;
-      justify-content: space-between;
-      align-items: stretch;
-      flex-wrap: wrap;
       padding: 10px;
-      background: rgba(10,10,18,0.72);
+      background: linear-gradient(180deg, rgba(18,18,30,0.92), rgba(10,10,18,0.96));
       border: 2px solid #3e3e5a;
       box-shadow: 4px 4px 0 #000;
+      border-radius: 6px;
     }
-    .mobile-controls.on { display: flex; }
-    .touch-group { display: flex; gap: 8px; flex-wrap: wrap; align-content: flex-start; }
-    .touch-group.left { flex: 1 1 260px; justify-content: flex-start; }
-    .touch-group.right { flex: 1 1 340px; justify-content: flex-end; }
-    .touch-group .group-label { width:100%; font-size:7px; color:#b8b0d8; margin-bottom:2px; }
+    .mobile-controls.on { display: grid; }
+    .mobile-controls .mc-head {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+    .mobile-controls .mc-title { font-size: 7px; color: #ffd77a; letter-spacing: 1px; }
+    .mobile-controls .mc-sub { font-size: 6px; color: #a8a3b8; line-height: 1.8; }
+    .touch-layout {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+    .touch-pad, .touch-actions {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid #2f2f46;
+      border-radius: 8px;
+      padding: 10px;
+      min-width: 0;
+    }
+    .pad-label { font-size: 7px; color: #b8b0d8; margin-bottom: 8px; text-align:center; }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(52px, 72px));
+      grid-template-rows: repeat(3, minmax(52px, 64px));
+      gap: 8px;
+      justify-content: center;
+      align-content: center;
+    }
+    .dpad .spacer { visibility: hidden; }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .action-grid .tbtn { width: 100%; min-width: 0; }
+    .touch-bottom {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .touch-bottom .tbtn { width: 100%; min-width: 0; }
     .tbtn {
       font-family: 'Press Start 2P', monospace;
       font-size: 9px;
-      min-width: 56px; height: 56px;
-      padding: 4px;
+      min-width: 56px; min-height: 56px;
+      padding: 6px 4px;
       background: #2a2a42;
       color: #fff;
       border: 3px solid #6a6a8a;
       box-shadow: 3px 3px 0 #000;
+      border-radius: 10px;
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
       cursor: pointer;
+      line-height: 1.4;
     }
     .tbtn:active, .tbtn.active { background: #4a4a72; transform: translate(2px,2px); box-shadow: 1px 1px 0 #000; }
-    .tbtn.red { border-color: #ff8a90; background: #4a2030; }
-    .tbtn.blue { border-color: #8ad0ff; background: #20304a; }
-    .tbtn.gold { border-color: #ffd77a; background: #4a3a18; color:#fff2b8; }
-    .tbtn.green { border-color: #8dffb0; background: #1a3a2a; color:#d8ffe8; }
+    .tbtn.red { border-color: #ff8a90; background: linear-gradient(180deg,#5a2434,#3f1826); }
+    .tbtn.blue { border-color: #8ad0ff; background: linear-gradient(180deg,#243a5a,#182840); }
+    .tbtn.gold { border-color: #ffd77a; background: linear-gradient(180deg,#5a4318,#3c2c10); color:#fff2b8; }
+    .tbtn.green { border-color: #8dffb0; background: linear-gradient(180deg,#1f4a34,#163625); color:#d8ffe8; }
     .tbtn.wide { min-width: 76px; font-size: 7px; }
     .tbtn.smalltxt { font-size: 7px; }
-    body.mobile-mode .page { padding: 8px 8px 20px; }
-    body.mobile-mode .topbar { gap:8px; margin-bottom:8px; }
-    body.mobile-mode .brand-logo { font-size:16px; }
-    body.mobile-mode .brand-tag { display:none; }
-    body.mobile-mode .hud { grid-template-columns: 1fr; gap:6px; padding:8px; }
-    body.mobile-mode .center-hud { order:-1; min-width:0; }
-    body.mobile-mode .fighter-hud.right { text-align:left; }
-    body.mobile-mode .fighter-hud.right .fighter-name { justify-content:flex-start; }
-    body.mobile-mode .fighter-hud.right .bar-label { flex-direction:row; }
-    body.mobile-mode .fighter-hud.right .bar-fill { margin-left:0; }
+    .tbtn .sub { display:block; font-size:5px; opacity:0.8; margin-top:4px; }
+
+    body.mobile-mode .page { padding: 6px 6px 14px; max-width: 100%; }
+    body.mobile-mode .topbar { gap:8px; margin-bottom:8px; align-items: stretch; }
+    body.mobile-mode .brand-kicker { font-size: 7px; }
+    body.mobile-mode h1 { font-size: clamp(18px, 5vw, 28px); line-height: 1.25; }
+    body.mobile-mode .brand-sub { display:none; }
+    body.mobile-mode .hud { grid-template-columns: 1fr 150px 1fr; gap:6px; padding:8px; }
+    body.mobile-mode .center-hud { min-width:0; padding:4px 2px; }
+    body.mobile-mode .timer { font-size: 24px; }
+    body.mobile-mode .round-label { font-size:7px; }
+    body.mobile-mode .scoreboard { gap:6px; font-size:8px; }
+    body.mobile-mode .fighter-name { font-size:8px; margin-bottom:6px; }
+    body.mobile-mode .bar-label { font-size:6px; }
+    body.mobile-mode .bar { height: 14px; }
     body.mobile-mode .arena-wrap { border-width:4px; }
-    body.mobile-mode .bottom-panels { grid-template-columns: 1fr; }
-    body.mobile-mode .mobile-controls { display:flex; }
-    body.mobile-mode .footer-note { font-size:6px; }
+    body.mobile-mode .bottom-panels { display: none; }
+    body.mobile-mode .mobile-controls { display:grid; grid-template-columns: 1fr; }
+    body.mobile-mode .footer-note { font-size:6px; margin-top:8px; }
+
+    /* Tela cheia: foco no ringue/HUD/controles */
+    body.fullscreen-mode { background: #05050a; overflow: hidden; }
+    body.fullscreen-mode .page { max-width: 100vw; padding: 4px; margin: 0; min-height: 100vh; }
+    body.fullscreen-mode .topbar { margin-bottom: 4px; }
+    body.fullscreen-mode .brand-sub, body.fullscreen-mode .brand-kicker { display: none; }
+    body.fullscreen-mode h1 { font-size: 16px; margin: 0; }
+    body.fullscreen-mode .bottom-panels, body.fullscreen-mode .footer-note { display: none !important; }
+    body.fullscreen-mode .game-shell { padding: 6px; }
+    body.fullscreen-mode .hud { padding: 6px; margin-bottom: 6px; gap: 6px; }
+    body.fullscreen-mode .arena-wrap { margin: 0 auto; width: 100%; }
+    body.fullscreen-mode canvas { width: 100%; height: auto; max-height: calc(100vh - 250px); object-fit: contain; }
+    body.fullscreen-mode.mobile-mode canvas { max-height: min(52vh, calc(100vw * 0.50)); }
+    body.fullscreen-mode .mobile-controls { margin-top: 6px; }
+    body.fullscreen-mode .hud { grid-template-columns: 1fr minmax(120px, 180px) 1fr; }
+    body.fullscreen-mode:fullscreen, body.fullscreen-mode:-webkit-full-screen { background: #05050a; }
+    @media (max-width: 700px) {
+      body.fullscreen-mode.mobile-mode canvas { max-height: min(42vh, calc(100vw * 0.56)); }
+      body.fullscreen-mode .hud { grid-template-columns: 1fr; }
+      body.fullscreen-mode .center-hud { order: -1; }
+    }
 
     @media (max-width: 980px) {
       .bottom-panels { grid-template-columns: 1fr; }
@@ -428,6 +498,7 @@
       .fighter-hud.right .bar-label { flex-direction: row; }
       .fighter-hud.right .bar-fill { margin-left: 0; }
       .topbar { flex-direction: column; align-items: flex-start; }
+      .touch-layout { grid-template-columns: 1fr; }
     }
     @media (max-width: 700px) {
       .page { padding: 8px 8px 20px; }
@@ -435,9 +506,23 @@
       .overlay-card { padding: 16px 14px; max-width: 96%; }
       .controls-grid { grid-template-columns: 1fr; }
       .timer { font-size: 20px; }
-      .mobile-controls { display:flex; }
-      .tbtn { min-width:52px; height:52px; font-size:8px; }
-      .tbtn.wide { min-width:68px; }
+      .mobile-controls { display:grid; }
+      .action-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .tbtn { min-height:52px; font-size:8px; }
+      .tbtn.wide { min-width: 0; }
+      .dpad { grid-template-columns: repeat(3, minmax(48px, 1fr)); grid-template-rows: repeat(3, minmax(48px, 58px)); }
+      body.mobile-mode .hud { grid-template-columns: 1fr; }
+      body.mobile-mode .center-hud { order: -1; }
+      body.mobile-mode .fighter-hud.right { text-align:left; }
+      body.mobile-mode .fighter-hud.right .fighter-name { justify-content:flex-start; }
+      body.mobile-mode .fighter-hud.right .bar-label { flex-direction:row; }
+      body.mobile-mode .fighter-hud.right .bar-fill { margin-left:0; }
+    }
+    @media (max-width: 520px) {
+      .action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .touch-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tbtn { font-size: 7px; min-height: 50px; }
+      .tbtn.smalltxt { font-size: 6px; }
     }
   </style>
 </head>
@@ -453,6 +538,7 @@
         <div class="pill"><strong>MODO</strong><span id="modePill">MENU</span></div>
         <div class="pill"><strong>FOCO</strong><span>MECÂNICA DE BOXE</span></div>
         <button class="mini-btn" id="btnMobile" style="align-self:center;">MODO CELULAR</button>
+        <button class="mini-btn" id="btnFullscreenTop" style="align-self:center;">TELA CHEIA</button>
       </div>
     </div>
 
@@ -512,25 +598,53 @@
       </div>
 
       <div class="mobile-controls" id="mobileControls">
-        <div class="touch-group left">
-          <div class="group-label">MOVIMENTO / DEFESA (P1)</div>
-          <button class="tbtn blue" data-hold="a">◄</button>
-          <button class="tbtn blue" data-hold="d">►</button>
-          <button class="tbtn blue" data-hold="w">SLIP</button>
-          <button class="tbtn green wide" data-hold="s">GUARD<br>CAB</button>
-          <button class="tbtn green wide" data-hold="c">GUARD<br>CORP</button>
-          <button class="tbtn blue wide" data-tap="space">LEVANTAR</button>
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">CONTROLES TOUCH (P1)</div>
+            <div class="mc-sub">Segure soco para carregar • toque rápido para jab/direto</div>
+          </div>
+          <button class="mini-btn" id="btnFullscreen" type="button" style="padding:8px 10px;">TELA CHEIA</button>
         </div>
-        <div class="touch-group right">
-          <div class="group-label">ATAQUES (P1) - SEGURE P/ CARREGAR</div>
-          <button class="tbtn red" data-hold="f">JAB</button>
-          <button class="tbtn red" data-hold="g">CRS</button>
-          <button class="tbtn red" data-hold="h">HOOK</button>
-          <button class="tbtn red" data-hold="t">UPP</button>
-          <button class="tbtn red smalltxt" data-hold="v">JAB<br>CORP</button>
-          <button class="tbtn red smalltxt" data-hold="b">HOK<br>CORP</button>
-          <button class="tbtn gold wide" data-hold="r">ESP 1</button>
-          <button class="tbtn gold wide" data-hold="y">ESP 2</button>
+
+        <div class="touch-layout">
+          <div class="touch-pad">
+            <div class="pad-label">MOVIMENTO / DEFESA</div>
+            <div class="dpad">
+              <div class="spacer"></div>
+              <button class="tbtn blue" data-hold="w">SLIP<span class="sub">ESQUIVA</span></button>
+              <div class="spacer"></div>
+
+              <button class="tbtn blue" data-hold="a">◄<span class="sub">ESQ</span></button>
+              <button class="tbtn green" data-hold="s">GUARDA<span class="sub">CABEÇA</span></button>
+              <button class="tbtn blue" data-hold="d">►<span class="sub">DIR</span></button>
+
+              <div class="spacer"></div>
+              <button class="tbtn green" data-hold="c">GUARDA<span class="sub">CORPO</span></button>
+              <div class="spacer"></div>
+            </div>
+          </div>
+
+          <div class="touch-actions">
+            <div class="pad-label">ATAQUES (SEGURE P/ CARREGAR)</div>
+            <div class="action-grid">
+              <button class="tbtn red" data-hold="f">JAB<span class="sub">RÁPIDO</span></button>
+              <button class="tbtn red" data-hold="v">DIRETO<span class="sub">RETO</span></button>
+              <button class="tbtn red" data-hold="g">CROSS<span class="sub">TRÁS</span></button>
+              <button class="tbtn red" data-hold="h">HOOK<span class="sub">GANCHO</span></button>
+
+              <button class="tbtn red" data-hold="t">UPPER<span class="sub">CHÃO</span></button>
+              <button class="tbtn red smalltxt" data-hold="z">JAB<span class="sub">CORPO</span></button>
+              <button class="tbtn red smalltxt" data-hold="x">HOOK<span class="sub">CORPO</span></button>
+              <button class="tbtn blue wide" data-tap="space">LEVANTAR<span class="sub">MASH</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-bottom">
+          <button class="tbtn gold wide" data-hold="r">ESPECIAL 1<span class="sub">CINEMATIC</span></button>
+          <button class="tbtn gold wide" data-hold="y">ESPECIAL 2<span class="sub">VARIAÇÃO</span></button>
+          <button class="tbtn green wide" data-hold="q">SLIP L<span class="sub">DEFESA</span></button>
+          <button class="tbtn green wide" data-hold="e">SLIP R<span class="sub">DEFESA</span></button>
         </div>
       </div>
     </div>
@@ -942,11 +1056,65 @@
   }
   bindTouchControls();
 
+  function isFullscreenActive() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+  }
+  async function requestAppFullscreen() {
+    const el = document.documentElement;
+    const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    if (fn) {
+      try { await fn.call(el); return true; } catch (e) { return false; }
+    }
+    return false;
+  }
+  async function exitAppFullscreen() {
+    const fn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+    if (fn) {
+      try { await fn.call(document); return true; } catch (e) { return false; }
+    }
+    return false;
+  }
+  function syncFullscreenUI() {
+    const on = document.body.classList.contains('fullscreen-mode') || isFullscreenActive();
+    document.body.classList.toggle('fullscreen-mode', on);
+    const label = on ? 'SAIR TELA CHEIA' : 'TELA CHEIA';
+    const b1 = document.getElementById('btnFullscreenTop');
+    const b2 = document.getElementById('btnFullscreen');
+    if (b1) b1.textContent = label;
+    if (b2) b2.textContent = label;
+  }
+  async function toggleFullscreenMode() {
+    const wantOn = !document.body.classList.contains('fullscreen-mode');
+    if (wantOn) {
+      document.body.classList.add('fullscreen-mode');
+      // No celular, ativa controles touch junto para ficar jogável
+      const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      const small = window.matchMedia && window.matchMedia('(max-width: 1100px)').matches;
+      if (isTouch || small) setMobileMode(true);
+      await requestAppFullscreen();
+    } else {
+      document.body.classList.remove('fullscreen-mode');
+      if (isFullscreenActive()) await exitAppFullscreen();
+    }
+    syncFullscreenUI();
+    // força relayout do canvas (responsivo por CSS)
+    setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 60);
+  }
+  document.addEventListener('fullscreenchange', () => {
+    if (!isFullscreenActive() && document.body.classList.contains('fullscreen-mode')) {
+      // usuário saiu pelo ESC/gesto: mantém modo foco visual? sai para evitar estado preso
+      document.body.classList.remove('fullscreen-mode');
+    }
+    syncFullscreenUI();
+  });
+  document.addEventListener('webkitfullscreenchange', () => { if (!isFullscreenActive()) document.body.classList.remove('fullscreen-mode'); syncFullscreenUI(); });
+
   function setMobileMode(on) {
     document.body.classList.toggle('mobile-mode', !!on);
     const btn = document.getElementById('btnMobile');
     if (btn) btn.textContent = on ? 'MODO CELULAR: ON' : 'MODO CELULAR';
     try { localStorage.setItem('pxb_mobile_mode', on ? '1' : '0'); } catch(e){}
+    syncFullscreenUI();
   }
   function initMobileMode() {
     let saved = null;
@@ -967,6 +1135,8 @@
     }
   });
   document.getElementById('btnMobile')?.addEventListener('click', () => setMobileMode(!document.body.classList.contains('mobile-mode')));
+  document.getElementById('btnFullscreenTop')?.addEventListener('click', toggleFullscreenMode);
+  document.getElementById('btnFullscreen')?.addEventListener('click', toggleFullscreenMode);
 
   function consumeJustPressed(k) {
     if (justPressed.has(k)) { justPressed.delete(k); return true; }
@@ -1150,8 +1320,42 @@
     infiniteTime: false,
     specialCinematic: null,
     clash: null,
-    online: { enabled: false, role: null, room: '', ws: null, status: 'offline', serverUrl: 'ws://localhost:8080' }
+    online: {
+      enabled: false, role: null, room: '', ws: null, status: 'offline',
+      netMode: (function(){ try { return localStorage.getItem('pxb_net_mode') || 'local'; } catch(e){ return 'local'; } })(),
+      serverUrlLocal: (function(){ try { return localStorage.getItem('pxb_ws_local') || 'ws://localhost:8080'; } catch(e){ return 'ws://localhost:8080'; } })(),
+      serverUrlOnline: (function(){ try { return localStorage.getItem('pxb_ws_online') || ''; } catch(e){ return ''; } })(),
+      serverUrl: 'ws://localhost:8080',
+      ping: null, rtt: null, lastPingAt: 0, pingSeq: 0,
+      inputSeq: 0, lastAppliedInputSeq: -1, lastStateSeq: -1, stateSeq: 0,
+      guestInput: null, lastGuestInput: null, _guestMashPrev: false,
+      lastStateAt: 0, clockSkew: 0, jitter: 0, packetLoss: 0,
+      inputBuffer: [], lastSentInput: null,
+      stats: { sent: 0, recv: 0, stateRecv: 0, inputRecv: 0, drops: 0 }
+    }
   };
+  // Compat: serverUrl reflete modo atual + auto-config por querystring (?ws= / ?server= / ?mode=local|online / ?room=)
+  (function syncOnlineUrlFromMode(){
+    const o = state.online;
+    try {
+      const q = new URLSearchParams(location.search || '');
+      const ws = q.get('ws') || q.get('server') || q.get('wss');
+      const mode = q.get('net') || q.get('modeNet');
+      const room = q.get('room') || q.get('sala');
+      if (mode === 'local' || mode === 'online') o.netMode = mode;
+      if (ws) {
+        const clean = String(ws).trim();
+        if (clean.startsWith('ws://') || clean.startsWith('wss://')) {
+          if (o.netMode === 'online' || clean.startsWith('wss://')) { o.netMode = 'online'; o.serverUrlOnline = clean; }
+          else { o.serverUrlLocal = clean; }
+          o.serverUrl = clean;
+        }
+      }
+      if (room) o.room = String(room).trim().toUpperCase().slice(0, 12);
+    } catch(_){}
+    if (o.netMode === 'online' && o.serverUrlOnline) o.serverUrl = o.serverUrlOnline;
+    else { o.netMode = o.netMode === 'online' ? 'online' : 'local'; o.serverUrl = (o.netMode === 'online' ? (o.serverUrlOnline || '') : (o.serverUrlLocal || 'ws://localhost:8080')); }
+  })();
 
   function resetMatch(mode) {
     state.mode = mode;
@@ -1375,8 +1579,20 @@
       chargeHold: 0,
       chargeTarget: 0,
       pressure: 0,
-      adapt: { punish: 0, body: 0, charge: 0 },
+      adapt: { punish: 0, body: 0, charge: 0, guardHead: 0, guardBody: 0, rush: 0 },
       lastEnemyHp: 100,
+      lastEnemyAction: '',
+      lastEnemyActionTimer: 0,
+      enemyPattern: { jab:0, cross:0, hook:0, uppercut:0, body:0, charge:0, guard:0, dodge:0, rush:0, idle:0 },
+      scout: { headHits:0, bodyHits:0, blockedHigh:0, blockedLow:0, punished:0, whiffsSeen:0 },
+      comboPlan: [],
+      comboCooldown: 0,
+      feintCooldown: 0,
+      retreatCooldown: 0,
+      panicCooldown: 0,
+      lastDist: 120,
+      confidence: 0.5,
+      difficulty: 1.0,
     };
   }
 
@@ -1387,7 +1603,37 @@
     return clamp((arm + fore + hand) / 300, 0, 1);
   }
 
-  function pickCpuDodge(f, enemy, eDef) {
+  function cpuObserve(ai, f, enemy, dist) {
+    // Observa padrões do jogador para adaptação real
+    if (!ai) return;
+    ai.lastEnemyActionTimer = Math.max(0, (ai.lastEnemyActionTimer||0) - 1);
+    const p = ai.enemyPattern;
+    const decay = 0.996;
+    for (const k in p) p[k] *= decay;
+
+    if (enemy.attack && enemy.attack.phase === 'windup' && ai.lastEnemyActionTimer <= 0) {
+      const t = enemy.attack.type || '';
+      if (t.includes('body') || t === 'bodyJab' || t === 'bodyHook') p.body += 1.2;
+      else if (t === 'jab' || t === 'straight') p.jab += 1.0;
+      else if (t === 'cross') p.cross += 1.0;
+      else if (t === 'hook') p.hook += 1.0;
+      else if (t === 'uppercut') p.uppercut += 1.0;
+      ai.lastEnemyAction = t;
+      ai.lastEnemyActionTimer = 10;
+    }
+    if (enemy.charging) p.charge += 0.08;
+    if (enemy.guarding) p.guard += 0.05;
+    if (enemy.dodging) p.dodge += 0.08;
+    if (dist < (ai.lastDist || dist) - 2.5) p.rush += 0.03;
+    if (Math.abs(enemy.vx) < 0.2 && !enemy.attack && !enemy.guarding) p.idle += 0.01;
+    ai.lastDist = dist;
+
+    // confiança dinâmica
+    const hpDelta = (f.hp / f.maxHp) - (enemy.hp / enemy.maxHp);
+    ai.confidence = clamp(0.5 + hpDelta * 0.7 + ((ai.scout.headHits + ai.scout.bodyHits) - ai.scout.punished) * 0.01, 0.15, 0.95);
+  }
+
+  function cpuPickDodge(f, enemy, eDef) {
     // Escolhe esquiva que ESCAPA do golpe que vem (IA de esquiva)
     const h = eDef ? (eDef.height || 'head') : 'head';
     const t = eDef ? (eDef.type || 'straight') : 'straight';
@@ -1404,7 +1650,7 @@
     }
     // contra hook (wide): duck ou back
     if (t === 'wide') {
-      return Math.random() < 0.6 ? { dir: 0, type: 'duck' } : { dir: -f.facing, type: 'back' };
+      return Math.random() < 0.65 ? { dir: 0, type: 'duck' } : { dir: -f.facing, type: 'back' };
     }
     // contra retos (jab/cross): duck ou slip
     if (Math.random() < 0.45) return { dir: 0, type: 'duck' };
@@ -1412,32 +1658,81 @@
     return { dir: -f.facing, type: 'back' };
   }
 
+  function cpuGetEnemyAttackDef(enemy) {
+    if (enemy.attack && enemy.attack.def) return enemy.attack.def;
+    if (enemy.charging) {
+      return {
+        height: (enemy.chargeType === 'bodyJab' || enemy.chargeType === 'bodyHook') ? 'body' : 'head',
+        type: enemy.chargeType === 'hook' ? 'wide' : (enemy.chargeType === 'uppercut' ? 'heavy' : (enemy.chargeType === 'jab' ? 'fast' : 'straight'))
+      };
+    }
+    return null;
+  }
+
   function pickCpuAttack(ai, dist, self, target) {
     const r = Math.random();
     const enemyGuard = !!target.guarding;
+    const guardMode = target.guardMode || 'head';
     const armFactor = cpuBrokenArmFactor(self);
-    const preferBody = enemyGuard || target.stamina < 28 || (ai.adapt.body > 0.4 && r < 0.6);
+    const p = (ai && ai.enemyPattern) || {};
+    const bodyBias = enemyGuard && guardMode === 'head' ? 0.28 : 0;
+    const headBias = enemyGuard && guardMode === 'body' ? 0.22 : 0;
+    const preferBody = enemyGuard ? (guardMode === 'head' || Math.random() < 0.55) : (target.stamina < 28 || ((ai && ai.adapt && ai.adapt.body) > 0.4 && r < 0.6) || p.body < p.jab * 0.3);
     const canBody = armFactor > 0.25;
+    const targetLow = target.hp < target.maxHp * 0.35;
+    const targetTired = target.stamina < 22;
+    const smart = ai ? (ai.confidence || 0.5) : 0.5;
+
     if (dist < 72) {
-      if (preferBody && canBody && r < 0.38) return chance(0.5) ? 'bodyHook' : 'bodyJab';
-      if (r < 0.18) return 'uppercut';
-      if (r < 0.46) return 'hook';
-      if (r < 0.72) return 'cross';
-      if (r < 0.86 && canBody) return 'bodyHook';
+      if (targetTired && r < 0.18) return 'uppercut';
+      if (preferBody && canBody && r < 0.34 + bodyBias) return chance(0.55) ? 'bodyHook' : 'bodyJab';
+      if (!preferBody && headBias > 0 && r < 0.18 + headBias) return 'uppercut';
+      if (r < 0.16) return 'uppercut';
+      if (r < 0.44) return 'hook';
+      if (r < 0.68) return 'cross';
+      if (r < 0.84 && canBody) return 'bodyHook';
       return 'jab';
     }
     if (dist < 108) {
-      if (preferBody && canBody && r < 0.28) return 'bodyJab';
-      if (r < 0.22) return 'jab';
-      if (r < 0.48) return 'cross';
-      if (r < 0.68) return 'hook';
-      if (r < 0.82) return 'uppercut';
-      if (canBody && r < 0.92) return 'bodyHook';
-      return 'jab';
+      if (preferBody && canBody && r < 0.22 + bodyBias) return chance(0.6) ? 'bodyJab' : 'bodyHook';
+      if (enemyGuard && guardMode === 'body' && r < 0.30) return 'cross';
+      if (r < 0.20) return 'jab';
+      if (r < 0.46) return 'cross';
+      if (r < 0.64) return 'hook';
+      if (r < 0.78) return 'uppercut';
+      if (canBody && r < 0.90) return 'bodyJab';
+      return 'straight';
     }
-    if (r < 0.58) return 'jab';
-    if (r < 0.82) return 'cross';
+    if (r < 0.48) return 'jab';
+    if (r < 0.72) return 'cross';
+    if (r < 0.86) return 'straight';
     return canBody ? 'bodyJab' : 'jab';
+  }
+
+  function cpuPickCombo(ai, dist, self, target) {
+    const guardHead = target.guarding && (target.guardMode || 'head') === 'head';
+    const guardBody = target.guarding && target.guardMode === 'body';
+    const tired = target.stamina < 25 || target.stunned > 0;
+    const arm = cpuBrokenArmFactor(self);
+    const combos = [];
+    if (dist < 78) {
+      combos.push(['jab','cross']);
+      combos.push(['jab','hook']);
+      combos.push(['bodyJab','hook']);
+      combos.push(['cross','hook']);
+      if (guardHead) combos.push(['bodyJab','uppercut'], ['bodyHook','hook'], ['jab','bodyHook']);
+      if (guardBody) combos.push(['jab','uppercut'], ['cross','hook']);
+      if (tired) combos.push(['hook','uppercut'], ['bodyHook','uppercut']);
+      if (arm > 0.4) combos.push(['jab','cross','hook']);
+      if (arm > 0.4 && guardHead) combos.push(['jab','bodyJab','uppercut']);
+    } else {
+      combos.push(['jab','cross']);
+      combos.push(['straight','cross']);
+      combos.push(['jab','bodyJab']);
+      if (guardHead) combos.push(['jab','bodyJab']);
+      if (arm > 0.4) combos.push(['jab','cross','jab']);
+    }
+    return combos[Math.floor(Math.random() * combos.length)] || ['jab','cross'];
   }
 
   function pickCpuSpecialVariant(f, enemy, dist) {
@@ -1455,192 +1750,304 @@
     ai.think--;
     ai.intentTimer--;
     if (ai.reaction > 0) ai.reaction--;
+    if (ai.comboCooldown > 0) ai.comboCooldown--;
+    if (ai.feintCooldown > 0) ai.feintCooldown--;
+    if (ai.retreatCooldown > 0) ai.retreatCooldown--;
+    if (ai.panicCooldown > 0) ai.panicCooldown--;
 
     const dist = Math.abs((f.x) - (enemy.x));
     const faceToEnemy = (enemy.x > f.x) ? 1 : -1;
     f.facing = faceToEnemy;
+    cpuObserve(ai, f, enemy, dist);
 
     // Evento de crânio quebrado: CPU pode andar/bloquear/esquivar, mas não ataca/carrega.
     if (f.skullSeq && f.skullSeq.active && partBroken(f, 'skull')) {
       f.charging = false; f.charge = 0; f.punchHold = null;
       const danger = enemy.attack && (enemy.attack.phase === 'windup' || enemy.attack.phase === 'active') && dist < 110;
-      if (danger && f.dodgeCooldown <= 0 && f.stamina >= 15 && Math.random() < 0.35) {
-        startDodge(f, (Math.random() < 0.5 ? -1 : 1), Math.random() < 0.5 ? 'slipL' : 'duck');
+      if (danger && f.dodgeCooldown <= 0 && f.stamina >= 15 && Math.random() < 0.45) {
+        const eDef = cpuGetEnemyAttackDef(enemy);
+        const choice = cpuPickDodge(f, enemy, eDef);
+        startDodge(f, choice.dir, choice.type);
         return;
       }
       if (danger && !partBroken(f,'arm') && f.stamina > 5) {
-        f.guarding = true; f.guardMode = (enemy.attack && enemy.attack.def && enemy.attack.def.height === 'body') ? 'body' : 'head';
+        f.guarding = true;
+        f.guardMode = (enemy.attack && enemy.attack.def && enemy.attack.def.height === 'body') ? 'body' : 'head';
         f.vx *= 0.8;
         return;
       }
-      // drift/reposition
       f.guarding = false;
       const want = (dist < 75) ? -faceToEnemy : (dist > 160 ? faceToEnemy : (Math.random() < 0.02 ? (Math.random()<0.5?-1:1) : 0));
       if (want !== 0) f.vx += want * 0.12;
       return;
     }
+
     const hpRatio = f.hp / f.maxHp;
     const stamRatio = f.stamina / f.maxStamina;
     const enemyHpRatio = enemy.hp / enemy.maxHp;
     const enemyAttacking = enemy.attack && (enemy.attack.phase === 'windup' || enemy.attack.phase === 'active');
+    const enemyActive = !!(enemy.attack && enemy.attack.phase === 'active');
+    const enemyWindup = !!(enemy.attack && enemy.attack.phase === 'windup');
     const enemyRecovering = !!(enemy.attack && enemy.attack.phase === 'recovery') || enemy.hitstun > 8;
     const enemyOpen = enemy.hitstun > 0 || enemyRecovering || enemy.stunned > 0;
     const style = f.styleKey || 'viper';
     const isTitan = style === 'titan';
     const armFactor = cpuBrokenArmFactor(f);
-    const closeDanger = dist < 96 && enemyAttacking;
+    const closeDanger = dist < 104 && enemyAttacking;
     const nearWall = (f.x < arenaLeft() + 90) || (f.x > arenaRight() - 90);
+    const cornered = (f.x < arenaLeft() + 70) || (f.x > arenaRight() - 70);
+    const enemyCornered = (enemy.x < arenaLeft() + 85) || (enemy.x > arenaRight() - 85);
+    const canDodge = f.dodgeCooldown <= 0 && f.stamina >= 15 && !f.dodging;
+    const eDef = cpuGetEnemyAttackDef(enemy);
+    const speedBase = isTitan ? 2.1 : 2.45;
+    const speed = speedBase * (stamRatio < 0.2 ? 0.88 : 1) * (partBroken(f,'foot') ? 0.82 : 1);
 
     if (enemy.hp < (ai.lastEnemyHp || enemy.hp)) ai.adapt.punish = clamp((ai.adapt.punish || 0) + 0.02, 0, 1);
     ai.lastEnemyHp = enemy.hp;
 
+    // Leitura de perigo imediata: reage ao golpe inimigo de forma inteligente
     if (closeDanger && ai.reaction <= 0 && !f.attack && !f.dodging && f.hitstun <= 0) {
-      ai.reaction = 5 + Math.floor(Math.random() * 7);
+      ai.reaction = isTitan ? (4 + Math.floor(Math.random() * 5)) : (2 + Math.floor(Math.random() * 4));
       const roll = Math.random();
-      const canDodge = f.dodgeCooldown <= 0 && f.stamina >= 15;
-      if (canDodge && roll < (isTitan ? 0.22 : 0.34)) {
-        ai.intent = 'dodge'; ai.intentTimer = 10; ai.strafeDir = Math.random() < 0.5 ? -1 : 1;
-      } else if (roll < 0.56) {
-        ai.intent = 'guard'; ai.intentTimer = 16 + (isTitan ? 8 : 0);
-      } else if (roll < 0.76 && stamRatio > 0.25) {
-        ai.intent = 'attack'; ai.intentTimer = 10; ai.nextAttack = enemyRecovering ? 'uppercut' : pickCpuAttack(ai, dist, f, enemy);
+      const canBlock = !partBroken(f,'arm') && f.stamina > 4;
+      const shouldDodge = canDodge && (enemyActive || (enemyWindup && dist < 88) || (eDef && (eDef.type === 'wide' || eDef.type === 'heavy')));
+      const dodgeChance = isTitan ? 0.28 : 0.46;
+      if (shouldDodge && roll < dodgeChance) {
+        ai.intent = 'dodge'; ai.intentTimer = 10;
+      } else if (canBlock && roll < (shouldDodge ? 0.78 : 0.62)) {
+        ai.intent = 'guard'; ai.intentTimer = 14 + (isTitan ? 6 : 0);
+        ai._guardModeHint = eDef ? (eDef.height === 'body' ? 'body' : 'head') : (enemy.chargeType && String(enemy.chargeType).includes('body') ? 'body' : 'head');
+      } else if (stamRatio > 0.28 && dist < 90 && canAttack(f) && enemyWindup) {
+        ai.intent = 'attack'; ai.intentTimer = 8;
+        ai.nextAttack = (eDef && eDef.height === 'body') ? 'cross' : (dist < 72 ? 'uppercut' : 'jab');
       } else {
-        ai.intent = nearWall ? 'circle' : 'retreat'; ai.intentTimer = 14;
+        ai.intent = nearWall ? 'circle' : 'retreat'; ai.intentTimer = 12;
       }
     }
 
-    if (ai.intentTimer <= 0 || ai.think <= 0) {
-      ai.think = 6 + Math.floor(Math.random() * 8);
-      let aggro = isTitan ? 0.52 : 0.60;
-      if (hpRatio < 0.35) aggro -= 0.12;
-      if (enemyHpRatio < 0.30) aggro += 0.12;
-      if (stamRatio < 0.25) aggro -= 0.22;
-      if (enemyOpen) aggro += 0.28;
-      if (armFactor < 0.4) aggro -= 0.08;
+    // Se levou hit recente, prioriza defesa/saida por um instante
+    if (f.hurtFlash > 8 && ai.panicCooldown <= 0 && !f.attack && !f.dodging) {
+      ai.panicCooldown = 18;
+      if (canDodge && Math.random() < 0.35) { ai.intent = 'dodge'; ai.intentTimer = 8; }
+      else if (!partBroken(f,'arm') && Math.random() < 0.6) { ai.intent = 'guard'; ai.intentTimer = 14; }
+      else { ai.intent = 'retreat'; ai.intentTimer = 12; }
+    }
+
+    // Decisão de alto nível
+    if ((ai.intentTimer <= 0 || ai.think <= 0) && !f.attack && !f.dodging && f.hitstun <= 0) {
+      ai.think = 4 + Math.floor(Math.random() * 6);
+      let aggro = isTitan ? 0.54 : 0.62;
+      aggro += ((ai.confidence || 0.5) - 0.5) * 0.25;
+      if (hpRatio < 0.32) aggro -= 0.16;
+      if (enemyHpRatio < 0.28) aggro += 0.16;
+      if (stamRatio < 0.22) aggro -= 0.24;
+      if (enemyOpen) aggro += 0.32;
+      if (enemyCornered) aggro += 0.10;
+      if (armFactor < 0.4) aggro -= 0.10;
       if (state.streetMode) aggro += 0.08;
-      aggro = clamp(aggro, 0.18, 0.9);
+      aggro = clamp(aggro, 0.16, 0.94);
+
       const roll = Math.random();
-      if (enemyOpen && dist < 115) {
-        ai.intent = 'attack'; ai.intentTimer = 14;
-        ai.nextAttack = dist < 70 ? (chance(0.45) ? 'uppercut' : 'hook') : pickCpuAttack(ai, dist, f, enemy);
-      } else if (dist > 150) {
-        if (roll < 0.18 && f.special < f.maxSpecial && stamRatio > 0.35) { ai.intent = 'charge'; ai.intentTimer = 36 + Math.floor(Math.random() * 24); ai.chargeTarget = 28 + Math.floor(Math.random() * 30); ai.chargeHold = 0; }
-        else { ai.intent = roll < 0.78 ? 'approach' : 'circle'; ai.intentTimer = 18 + Math.floor(Math.random() * 14); }
-      } else if (dist < 62) {
-        if (roll < 0.22 && stamRatio < 0.45) { ai.intent = 'retreat'; ai.intentTimer = 16; }
-        else if (roll < 0.38) { ai.intent = 'guard'; ai.intentTimer = 14; }
-        else if (roll < 0.52 && f.dodgeCooldown <= 0 && stamRatio > 0.2) { ai.intent = 'dodge'; ai.intentTimer = 8; }
-        else { ai.intent = 'attack'; ai.intentTimer = 10; ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); }
+      const p = ai.enemyPattern || {};
+      const enemyBodyHeavy = (p.body || 0) > (((p.jab||0) + (p.cross||0) + (p.hook||0)) * 0.55);
+      const enemyRushes = (p.rush || 0) > 1.2;
+
+      if (enemyOpen && dist < 120 && ai.comboCooldown <= 0 && stamRatio > 0.2 && canAttack(f)) {
+        ai.comboPlan = cpuPickCombo(ai, dist, f, enemy);
+        ai.intent = 'combo';
+        ai.intentTimer = 20;
+      } else if (enemyOpen && dist < 118) {
+        ai.intent = 'attack';
+        ai.intentTimer = 14;
+        ai.nextAttack = dist < 72 ? (chance(0.4) ? 'uppercut' : (chance(0.55) ? 'hook' : 'cross')) : pickCpuAttack(ai, dist, f, enemy);
+      } else if (f.special >= f.maxSpecial && dist < 125 && canAttack(f, 'special') && (enemyOpen || enemy.guarding || dist < 95) && Math.random() < 0.55) {
+        ai.intent = 'special';
+        ai.intentTimer = 8;
+      } else if (dist > 165) {
+        if (roll < 0.16 && stamRatio > 0.38 && ai.feintCooldown <= 0) { ai.intent = 'feint'; ai.intentTimer = 18; ai.feintCooldown = 90; }
+        else if (roll < 0.30 && stamRatio > 0.38 && !f.charging && ai.comboCooldown <= 0) { ai.intent = 'charge'; ai.intentTimer = 34 + Math.floor(Math.random() * 24); ai.chargeTarget = 28 + Math.floor(Math.random() * 28); ai.chargeHold = 0; }
+        else { ai.intent = roll < 0.82 ? 'approach' : 'circle'; ai.intentTimer = 16 + Math.floor(Math.random() * 12); }
+      } else if (dist < 64) {
+        if (cornered && roll < 0.35) { ai.intent = canDodge ? 'dodge' : 'circle'; ai.intentTimer = 10; ai.strafeDir = (f.x < (arenaLeft()+arenaRight())/2) ? 1 : -1; }
+        else if (roll < 0.18 && stamRatio < 0.42) { ai.intent = 'retreat'; ai.intentTimer = 14; }
+        else if (roll < 0.34 && !partBroken(f,'arm')) { ai.intent = 'guard'; ai.intentTimer = 12; ai._guardModeHint = enemyBodyHeavy ? 'body' : 'head'; }
+        else if (roll < 0.48 && canDodge && stamRatio > 0.2) { ai.intent = 'dodge'; ai.intentTimer = 8; }
+        else if (roll < 0.62 && stamRatio > 0.35) { ai.intent = 'attack'; ai.intentTimer = 10; ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); }
+        else { ai.intent = 'retreat'; ai.intentTimer = 10; }
       } else {
-        if (roll < aggro) { ai.intent = 'attack'; ai.intentTimer = 12; ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); }
-        else if (roll < aggro + 0.12) { ai.intent = 'guard'; ai.intentTimer = 14; }
-        else if (roll < aggro + 0.24) { ai.intent = 'circle'; ai.intentTimer = 16; ai.strafeDir = Math.random() < 0.5 ? -1 : 1; }
-        else if (roll < aggro + 0.34 && stamRatio > 0.35) { ai.intent = 'charge'; ai.intentTimer = 30 + Math.floor(Math.random() * 20); ai.chargeTarget = 24 + Math.floor(Math.random() * 36); ai.chargeHold = 0; }
-        else { ai.intent = 'bait'; ai.intentTimer = 16; }
+        if (enemyRushes && roll < 0.22 && !partBroken(f,'arm')) { ai.intent = 'guard'; ai.intentTimer = 14; ai._guardModeHint = enemyBodyHeavy ? 'body' : 'head'; }
+        else if (roll < aggro) { ai.intent = 'attack'; ai.intentTimer = 12; ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); }
+        else if (roll < aggro + 0.10 && !partBroken(f,'arm')) { ai.intent = 'guard'; ai.intentTimer = 12; ai._guardModeHint = enemyBodyHeavy ? 'body' : 'head'; }
+        else if (roll < aggro + 0.20) { ai.intent = 'circle'; ai.intentTimer = 14; ai.strafeDir = Math.random() < 0.5 ? -1 : 1; }
+        else if (roll < aggro + 0.30 && stamRatio > 0.38 && ai.feintCooldown <= 0) { ai.intent = 'feint'; ai.intentTimer = 16; ai.feintCooldown = 80; }
+        else if (roll < aggro + 0.40 && stamRatio > 0.35) { ai.intent = 'charge'; ai.intentTimer = 28 + Math.floor(Math.random() * 22); ai.chargeTarget = 24 + Math.floor(Math.random() * 34); ai.chargeHold = 0; }
+        else { ai.intent = 'bait'; ai.intentTimer = 14; }
       }
     }
 
     f.guarding = false;
-    const speed = isTitan ? 2.05 : 2.35;
     if (f.hitstun > 0 || f.attack || f.dodging || f.stunned > 0) return;
 
-    if (f.special >= f.maxSpecial && dist < 115 && canAttack(f, 'special')) {
-      const variant = pickCpuSpecialVariant(f, enemy, dist);
-      startAttack(f, variant === 2 ? 'special2' : 'special');
-      ai.intent = 'retreat'; ai.intentTimer = 20;
-      return;
+    // Uso de especial: mais inteligente (não desperdiça)
+    if (ai.intent === 'special' && f.special >= f.maxSpecial && canAttack(f, 'special')) {
+      const closeEnough = dist < 132;
+      const safeWindow = enemyOpen || enemyRecovering || (enemy.guarding && dist < 95) || (enemyWindup && dist < 105);
+      if (closeEnough && safeWindow) {
+        const variant = pickCpuSpecialVariant(f, enemy, dist);
+        startAttack(f, variant === 2 ? 'special2' : 'special');
+        ai.intent = 'retreat'; ai.intentTimer = 18; ai.comboCooldown = 20;
+        return;
+      }
+      ai.intent = 'approach'; ai.intentTimer = 10;
     }
 
+    // Lógica de carregar golpe
     if (f.charging) {
       ai.chargeHold = (ai.chargeHold || 0) + 1;
-      const target = ai.chargeTarget || 34;
-      const panic = enemyAttacking && dist < 100;
       const prof = CHARGE_PROFILES[ai.chargeType || 'cross'] || CHARGE_PROFILES.cross;
-      f.charge = Math.min(prof.full, (f.charge || 0) + 1.4);
+      f.charge = Math.min(prof.full, (f.charge || 0) + 1.45);
       f.chargeMax = prof.full;
       const med = prof.med || Math.floor((prof.min+prof.full)/2);
-      if (panic || ai.chargeHold >= target || f.charge >= prof.full || stamRatio < 0.12) {
+      const panic = (enemyAttacking && dist < 105) || (enemy.hitstun > 0 && dist < 70);
+      const target = ai.chargeTarget || 34;
+      const shouldRelease = panic || ai.chargeHold >= target || f.charge >= prof.full || stamRatio < 0.12 || (dist < 88 && f.charge >= prof.min);
+      if (shouldRelease) {
         const c = f.charge;
         const power = clamp((c - prof.min) / Math.max(1, prof.full - prof.min), 0.2, 1);
         const level = c >= prof.full ? 'max' : (c >= med ? 'med' : 'light');
         const type = ai.chargeType || 'cross';
-        f.charging = false; f.charge = 0; f.chargeMax = 90;
-        if (c >= prof.min) startAttack(f, type, { charged:true, chargedProfile: prof, chargePower: power, chargeLevel: level });
-        ai.intent = 'retreat'; ai.intentTimer = 18; ai.chargeHold = 0;
-      } else if (dist > 92) {
-        f.vx = faceToEnemy * 0.75;
+        f.charging = false; f.charge = 0; f.chargeMax = 90; f.punchHold = null;
+        if (c >= prof.min && canAttack(f, type)) startAttack(f, type, { charged:true, chargedProfile: prof, chargePower: power, chargeLevel: level });
+        ai.intent = dist < 90 ? 'retreat' : 'bait'; ai.intentTimer = 14; ai.chargeHold = 0;
+      } else {
+        if (dist > 96) f.vx += faceToEnemy * 0.55;
+        else if (dist < 58) f.vx -= faceToEnemy * 0.35;
       }
       return;
     }
 
     const avoidHeavy = armFactor < 0.35;
+
     if (ai.intent === 'approach') {
-      if (dist > 82) f.vx = faceToEnemy * speed;
-      else ai.intent = 'attack';
+      if (dist > 86) f.vx = faceToEnemy * speed;
+      else { ai.intent = 'attack'; ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); ai.intentTimer = 8; }
     } else if (ai.intent === 'retreat') {
-      f.vx = -faceToEnemy * speed * (nearWall ? -0.2 : 0.95);
-      if (nearWall) ai.intent = 'circle';
+      const backDir = nearWall ? (f.x < (arenaLeft()+arenaRight())/2 ? 1 : -1) : -faceToEnemy;
+      f.vx = backDir * speed * 0.95;
+      if (nearWall && Math.random() < 0.2) { ai.intent = 'circle'; ai.strafeDir = -backDir; }
     } else if (ai.intent === 'circle') {
-      f.vx = ai.strafeDir * speed * 0.75;
+      const dir = ai.strafeDir || (Math.random() < 0.5 ? -1 : 1);
+      f.vx = dir * speed * 0.75;
       if (dist > 150) f.vx += faceToEnemy * 0.8;
-      if (nearWall) ai.strafeDir *= -1;
+      if (dist < 58) f.vx -= faceToEnemy * 0.7;
+      if (nearWall) ai.strafeDir = (f.x < (arenaLeft()+arenaRight())/2) ? 1 : -1;
+      if (enemyOpen && dist < 100 && canAttack(f) && Math.random() < 0.18) { ai.intent = 'attack'; ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); }
     } else if (ai.intent === 'guard') {
-      f.guarding = true;
-      // escolhe guarda alta/baixa conforme o golpe inimigo (IA de defesa)
+      f.guarding = !partBroken(f,'arm') && f.stamina > 3;
       const eAtk = enemy.attack;
-      if (eAtk && eAtk.def) {
-        f.guardMode = (eAtk.def.height === 'body') ? 'body' : 'head';
-      } else if (enemy.charging) {
-        // antecipa pelo tipo de carga
-        f.guardMode = (enemy.chargeType === 'bodyJab' || enemy.chargeType === 'bodyHook') ? 'body' : 'head';
-      } else {
-        // sem info: mantém ou alterna por probabilidade
-        if (Math.random() < 0.02) f.guardMode = (f.guardMode === 'head' ? 'body' : 'head');
+      if (ai._guardModeHint) { f.guardMode = ai._guardModeHint; }
+      else if (eAtk && eAtk.def) { f.guardMode = eAtk.def.height === 'body' ? 'body' : 'head'; }
+      else if (enemy.charging) { f.guardMode = (enemy.chargeType === 'bodyJab' || enemy.chargeType === 'bodyHook') ? 'body' : 'head'; }
+      else if (Math.random() < 0.03) { f.guardMode = f.guardMode === 'head' ? 'body' : 'head'; }
+      if (dist > 125) f.vx = faceToEnemy * 0.8;
+      if (dist < 65 && enemyAttacking && canDodge && Math.random() < 0.08) { ai.intent = 'dodge'; f.guarding = false; }
+      if (enemyRecovering && dist < 96 && stamRatio > 0.18 && canAttack(f)) {
+        f.guarding = false; ai.intent = 'attack'; ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); ai.intentTimer = 10;
       }
-      if (dist > 120) f.vx = faceToEnemy * 0.8;
-      if (enemyOpen && dist < 90 && stamRatio > 0.2) { f.guarding = false; ai.intent = 'attack'; ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); }
     } else if (ai.intent === 'dodge') {
-      if (f.dodgeCooldown <= 0 && f.stamina >= 15) {
-        const eDef = (enemy.attack && enemy.attack.def) || (enemy.charging ? { height: (enemy.chargeType && enemy.chargeType.includes('body')) ? 'body' : 'head', type: enemy.chargeType==='hook'?'wide':(enemy.chargeType==='uppercut'?'heavy':(enemy.chargeType==='jab'?'fast':'straight')) } : null);
-        const choice = pickCpuDodge(f, enemy, eDef);
+      if (canDodge) {
+        const choice = cpuPickDodge(f, enemy, eDef);
         startDodge(f, choice.dir, choice.type);
       }
-      ai.intent = enemyOpen ? 'attack' : 'retreat';
-      if (enemyOpen) ai.nextAttack = pickCpuAttack(ai, dist, f, enemy);
+      ai.intent = enemyOpen ? 'attack' : (Math.random() < 0.5 ? 'retreat' : 'circle');
+      if (enemyOpen) { ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); ai.intentTimer = 10; }
     } else if (ai.intent === 'bait') {
-      if (dist < 90) f.vx = -faceToEnemy * 1.45;
-      else if (dist > 165) f.vx = faceToEnemy * 1.2;
-      else f.vx = ai.strafeDir * 0.5;
+      if (dist < 92) f.vx = -faceToEnemy * 1.55;
+      else if (dist > 168) f.vx = faceToEnemy * 1.2;
+      else f.vx = (ai.strafeDir || 1) * 0.55;
+      if (enemyRecovering && dist < 110 && canAttack(f)) { ai.intent = 'attack'; ai.nextAttack = dist < 76 ? 'uppercut' : pickCpuAttack(ai, dist, f, enemy); ai.intentTimer = 10; }
+    } else if (ai.intent === 'feint') {
+      const t = ai.intentTimer;
+      if (t > 10) f.vx = faceToEnemy * speed * 1.05;
+      else f.vx = -faceToEnemy * speed * 1.1;
+      if (enemyRecovering && dist < 105 && canAttack(f)) { ai.intent = 'attack'; ai.nextAttack = pickCpuAttack(ai, dist, f, enemy); ai.intentTimer = 10; }
     } else if (ai.intent === 'charge') {
       if (avoidHeavy || stamRatio < 0.2 || f.dodging || f.attack) { ai.intent = 'approach'; }
       else {
-        ai.chargeType = dist < 80 ? (chance(0.5)?'hook':'uppercut') : (chance(0.6)?'cross':'jab');
+        if (enemy.guarding && (enemy.guardMode||'head') === 'head' && dist < 95) ai.chargeType = chance(0.55) ? 'bodyHook' : 'bodyJab';
+        else if (enemy.guarding && enemy.guardMode === 'body') ai.chargeType = chance(0.5) ? 'uppercut' : 'cross';
+        else ai.chargeType = dist < 80 ? (chance(0.45)?'hook':(chance(0.5)?'uppercut':'bodyHook')) : (chance(0.55)?'cross':(chance(0.5)?'straight':'jab'));
         ai.chargeHold = 0;
+        ai.chargeTarget = 22 + Math.floor(Math.random() * 42);
         f.charging = true;
         f.charge = 0;
         f.chargeMax = (CHARGE_PROFILES[ai.chargeType]||CHARGE_PROFILES.cross).full;
         f.guarding = false;
       }
-    } else if (ai.intent === 'attack') {
-      if (dist > 100 && !['jab', 'cross', 'bodyJab'].includes(ai.nextAttack)) {
+    } else if (ai.intent === 'combo') {
+      if (!ai.comboPlan || ai.comboPlan.length === 0) {
+        ai.comboPlan = cpuPickCombo(ai, dist, f, enemy);
+      }
+      const next = ai.comboPlan[0];
+      const inRange = dist < (['jab','cross','straight','bodyJab'].includes(next) ? 118 : 88);
+      if (!inRange && !f.attack) {
         f.vx = faceToEnemy * speed;
-      } else if (canAttack(f)) {
-        const atk = avoidHeavy && ['hook', 'uppercut', 'bodyHook', 'cross'].includes(ai.nextAttack) ? 'jab' : ai.nextAttack;
+      } else if (canAttack(f, next)) {
+        const atk = (avoidHeavy && ['hook','uppercut','bodyHook','cross'].includes(next)) ? 'jab' : next;
         startAttack(f, atk);
-        ai.intent = chance(isTitan ? 0.28 : 0.42) ? 'retreat' : (chance(0.4) ? 'circle' : 'bait');
-        ai.intentTimer = isTitan ? 24 : 18;
+        ai.comboPlan.shift();
+        ai.intentTimer = 14;
+        if (!ai.comboPlan.length) { ai.intent = chance(0.45) ? 'retreat' : 'bait'; ai.intentTimer = 12; ai.comboCooldown = isTitan ? 26 : 18; }
+      } else if (!f.attack && dist < 60) {
+        f.vx = -faceToEnemy * 1.1;
+      }
+      if (enemy.guarding && ai.comboPlan && ai.comboPlan.length >= 2 && Math.random() < 0.02) { ai.comboPlan = []; ai.intent = 'circle'; ai.intentTimer = 10; }
+    } else if (ai.intent === 'attack') {
+      const planned = ai.nextAttack || pickCpuAttack(ai, dist, f, enemy);
+      const inRange = dist < (['jab','cross','straight','bodyJab'].includes(planned) ? 115 : 86);
+      if (!inRange) {
+        f.vx = faceToEnemy * speed;
+      } else if (canAttack(f, planned)) {
+        const atk = (avoidHeavy && ['hook','uppercut','bodyHook','cross'].includes(planned)) ? 'jab' : planned;
+        startAttack(f, atk);
+        if (Math.random() < (isTitan ? 0.22 : 0.34) && stamRatio > 0.25 && ai.comboCooldown <= 0) {
+          ai.comboPlan = cpuPickCombo(ai, dist, f, enemy).slice(0,2);
+          if (ai.comboPlan[0] === atk) ai.comboPlan.shift();
+          if (ai.comboPlan.length) { ai.intent = 'combo'; ai.intentTimer = 12; }
+          else { ai.intent = chance(0.4) ? 'retreat' : 'circle'; ai.intentTimer = 14; }
+        } else {
+          ai.intent = chance(isTitan ? 0.28 : 0.42) ? 'retreat' : (chance(0.4) ? 'circle' : 'bait');
+          ai.intentTimer = isTitan ? 22 : 16;
+        }
       } else if (dist < 60) {
         f.vx = -faceToEnemy * 1.2;
       }
     }
 
-    if (enemyRecovering && dist < 96 && canAttack(f) && chance(isTitan ? 0.05 : 0.08)) {
-      startAttack(f, dist < 72 ? (chance(0.5) ? 'uppercut' : 'hook') : pickCpuAttack(ai, dist, f, enemy));
+    // Punish forte em recovery / whiff (janela real)
+    if (enemyRecovering && dist < 104 && canAttack(f) && !f.attack && !f.dodging && f.hitstun <= 0) {
+      const punishChance = isTitan ? 0.10 : 0.16;
+      if (Math.random() < punishChance) {
+        const atk = dist < 72 ? (chance(0.45) ? 'uppercut' : (chance(0.5) ? 'hook' : 'cross')) : pickCpuAttack(ai, dist, f, enemy);
+        startAttack(f, atk);
+        ai.intent = 'retreat'; ai.intentTimer = 16; ai.comboCooldown = 10;
+      }
     }
-    if (!enemyOpen && enemy.guarding && dist < 84 && canAttack(f) && chance(0.015) && !avoidHeavy) {
-      startAttack(f, chance(0.5) ? 'bodyHook' : 'bodyJab');
+
+    // Mix-up de corpo quando inimigo só guarda cabeça parado
+    if (!enemyOpen && enemy.guarding && (enemy.guardMode || 'head') === 'head' && dist < 90 && canAttack(f) && !f.attack && Math.random() < 0.03 && !avoidHeavy) {
+      startAttack(f, chance(0.55) ? 'bodyJab' : 'bodyHook');
+      ai.intent = 'retreat'; ai.intentTimer = 14;
     }
-    if (f.stamina < 16 && ai.intent === 'attack') { ai.intent = 'retreat'; ai.intentTimer = 24; }
+    // Mix-up de cabeça quando guarda corpo
+    if (!enemyOpen && enemy.guarding && enemy.guardMode === 'body' && dist < 95 && canAttack(f) && !f.attack && Math.random() < 0.03) {
+      startAttack(f, chance(0.5) ? 'cross' : 'uppercut');
+      ai.intent = 'retreat'; ai.intentTimer = 14;
+    }
+
+    // Gestão de stamina
+    if (f.stamina < 14 && ai.intent === 'attack') { ai.intent = 'retreat'; ai.intentTimer = 22; }
+    if (f.stamina < 8 && ai.intent !== 'retreat' && !enemyOpen) { ai.intent = 'circle'; ai.intentTimer = 18; }
   }
 
   // ------------------------------------------------------------
@@ -2944,10 +3351,12 @@
     // get up input
     let mashPressed = isMashPressed(f);
     // online host: P2 mash comes from guest (edge-detected)
-    if (state.mode === 'online' && state.online.role === 'host' && f.id === 'p2' && state.online.guestInput) {
-      const m = !!state.online.guestInput.mash;
-      mashPressed = m && !state.online._guestMashPrev;
-      state.online._guestMashPrev = m;
+    if (state.mode === 'online' && state.online.role === 'host' && f.id === 'p2' && (state.online._guestFrame || state.online.guestInput)) {
+      const gi = state.online._guestFrame || state.online.guestInput;
+      const m = !!gi.mash;
+      // _guestFrame.mash já é edge consumido; fallback para raw
+      mashPressed = state.online._guestFrame ? m : (m && !state.online._guestMashPrev);
+      state.online._guestMashPrev = !!((state.online.guestInput && (state.online.guestInput.mash || (state.online.guestInput._edge && state.online.guestInput._edge.mash))));
     }
     if (mashPressed) {
       f.getUpMeter += 10; // per press
@@ -9959,6 +10368,35 @@
     ctx.globalAlpha = 1;
     ctx.restore();
   }
+  function drawNetHud() {
+    if (state.mode !== 'online' || !state.online) return;
+    const o = state.online;
+    const role = o.role === 'host' ? 'HOST' : (o.role === 'guest' ? 'GUEST' : 'OFF');
+    const mode = (o.netMode === 'online') ? 'ONLINE' : 'LOCAL';
+    const rtt = (o.rtt != null) ? Math.round(o.rtt) : null;
+    const ping = rtt != null ? rtt : null;
+    const q = (o.jitter != null) ? Math.round(o.jitter) : 0;
+    const color = !o.enabled ? '#888' : (ping == null ? '#ffd166' : (ping < 90 ? '#7dff9a' : (ping < 180 ? '#ffd166' : '#ff8a8a')));
+    const txt = `NET ${mode} ${role}  PING ${ping!=null?ping+'ms':'--'}  JIT ${q}ms`;
+    ctx.save();
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    const w = Math.min(420, ctx.measureText(txt).width + 14);
+    ctx.fillRect(8, 8, w, 18);
+    ctx.fillStyle = color;
+    ctx.fillText(txt, 14, 13);
+    // relógio de sincronização
+    ctx.textAlign = 'right';
+    const ttxt = state.infiniteTime ? 'TIME ∞' : ('TIME ' + String(state.timer).padStart(2,'0'));
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(W - 118, 8, 110, 18);
+    ctx.fillStyle = '#d9e7ff';
+    ctx.fillText(ttxt, W - 14, 13);
+    ctx.restore();
+  }
+
   function render() {
     // B/W slow-motion visual (disabled during special cinematic)
     const bwOn = !state.specialCinematic && (state.perfectSlowmo > 0 || state.bwFlash > 0);
@@ -10010,6 +10448,7 @@
     drawSpecialBars();
     drawChargeBars();
     drawInjuryIcons();
+    drawNetHud();
     drawVignette();
     drawLowStaminaHint(p1);
     drawLowStaminaHint(p2);
@@ -10159,12 +10598,13 @@
       if (f.stamina <= 0) { f.guarding = false; f.hitstun = 20; spawnFloatText(f.x, f.y - 150, 'SEM FÔLEGO!', '#ff9a6a'); }
     }
 
-    // input already applied by handleInputFromSource in tick; but we need to apply if not dodging/attacking
+    // input já normalizado pelo host (holds + edges consumíveis por tick)
+    const onlineInp = state.online._guestFrame || state.online.guestInput || {};
     if (f.stunned > 0) {
       f.guarding = false;
       f.vx *= 0.8;
     } else if (!f.attack && !f.dodging && f.hitstun <= 0) {
-      handleInputFromSource(f, state.online.guestInput || {});
+      handleInputFromSource(f, onlineInp);
     } else {
       f.guarding = false;
     }
@@ -10597,10 +11037,11 @@
           return;
         }
       }
-      if (state.mode === 'online' && state.online.role === 'host' && state.online.guestInput) {
-        const gi = state.online.guestInput;
-        if (gi.mash || gi.jab || gi.cross || gi.hook || gi.uppercut || gi.special || gi.bodyJab || gi.bodyHook) {
-          gi.mash = false; gi.jab=false; gi.cross=false; gi.hook=false; gi.uppercut=false; gi.special=false; gi.bodyJab=false; gi.bodyHook=false;
+      if (state.mode === 'online' && state.online.role === 'host' && (state.online._guestFrame || state.online.guestInput)) {
+        const gi = state.online._guestFrame || state.online.guestInput;
+        if (gi.mash || gi.jab || gi.straight || gi.cross || gi.hook || gi.uppercut || gi.special || gi.special2 || gi.bodyJab || gi.bodyHook) {
+          // consome edge do frame (uma vez)
+          gi.mash = gi.jab = gi.straight = gi.cross = gi.hook = gi.uppercut = gi.special = gi.special2 = gi.bodyJab = gi.bodyHook = false;
           c.p2Score++; c.exchange = c.p1Score + c.p2Score;
           c.p2Key = randFrom(getClashP2Pool());
           c.p2KeyMax = Math.max(28, Math.floor(90 - c.exchange * 2.2));
@@ -10748,10 +11189,10 @@
     } else {
       const p2Pressed = anyPressedFromPool(getClashP2Pool());
       if (p2Pressed) { c.tug += 4.0; c.p2MashCount = (c.p2MashCount||0) + 1; p2.x -= 2; beep(260 + Math.random()*60, 0.015, 'square', 0.008, 20); }
-      if (state.mode === 'online' && state.online.role === 'host' && state.online.guestInput) {
-        const gi = state.online.guestInput;
-        if (gi.mash || gi.jab || gi.cross || gi.hook || gi.uppercut || gi.special || gi.bodyJab || gi.bodyHook) {
-          gi.mash=false; gi.jab=false; gi.cross=false; gi.hook=false; gi.uppercut=false; gi.special=false; gi.bodyJab=false; gi.bodyHook=false;
+      if (state.mode === 'online' && state.online.role === 'host' && (state.online._guestFrame || state.online.guestInput)) {
+        const gi = state.online._guestFrame || state.online.guestInput;
+        if (gi.mash || gi.jab || gi.straight || gi.cross || gi.hook || gi.uppercut || gi.special || gi.special2 || gi.bodyJab || gi.bodyHook) {
+          gi.mash = gi.jab = gi.straight = gi.cross = gi.hook = gi.uppercut = gi.special = gi.special2 = gi.bodyJab = gi.bodyHook = false;
           c.tug += 4.0; c.p2MashCount=(c.p2MashCount||0)+1; p2.x -= 2;
         }
       }
@@ -10889,10 +11330,10 @@
     } else {
       const p2Pressed = anyPressedFromPool(getClashP2Pool());
       if (p2Pressed) { c.tug += 4.2; c.p2MashCount = (c.p2MashCount||0) + 1; p2.x -= 2; beep(280 + Math.random()*60, 0.015, 'square', 0.008, 20); }
-      if (state.mode === 'online' && state.online.role === 'host' && state.online.guestInput) {
-        const gi = state.online.guestInput;
-        if (gi.mash || gi.jab || gi.cross || gi.hook || gi.uppercut || gi.special || gi.bodyJab || gi.bodyHook) {
-          gi.mash=false; gi.jab=false; gi.cross=false; gi.hook=false; gi.uppercut=false; gi.special=false; gi.bodyJab=false; gi.bodyHook=false;
+      if (state.mode === 'online' && state.online.role === 'host' && (state.online._guestFrame || state.online.guestInput)) {
+        const gi = state.online._guestFrame || state.online.guestInput;
+        if (gi.mash || gi.jab || gi.straight || gi.cross || gi.hook || gi.uppercut || gi.special || gi.special2 || gi.bodyJab || gi.bodyHook) {
+          gi.mash = gi.jab = gi.straight = gi.cross = gi.hook = gi.uppercut = gi.special = gi.special2 = gi.bodyJab = gi.bodyHook = false;
           c.tug += 4.2; c.p2MashCount=(c.p2MashCount||0)+1; p2.vx = -1.2;
         }
       }
@@ -10979,6 +11420,7 @@
         // dramatic shake decay
         if (state.shake > 0) state.shake--;
         if (sc.timer <= 0) state.specialCinematic = null; state.clash = null;
+        if (state.mode === 'online' && state.online.role === 'host') sendNetState();
         render();
         justPressed.clear();
         requestAnimationFrame(tick);
@@ -10987,6 +11429,9 @@
 
       // CLASH EVENT (Crash Socos / Special Clash)
       if (state.clash) {
+        if (state.mode === 'online' && state.online.role === 'host') {
+          state.online._guestFrame = consumeOnlineGuestEdges();
+        }
         updateClash(dtMs);
         updateFx();
         state.crowdOffset++;
@@ -10995,6 +11440,7 @@
         // keep fighters anim bobbing lightly
         p1.bob += 0.05; p2.bob += 0.05;
         updateHud();
+        if (state.mode === 'online' && state.online.role === 'host') sendNetState();
         render();
         justPressed.clear();
         requestAnimationFrame(tick);
@@ -11039,6 +11485,9 @@
           p1.bob += 0.05; p2.bob += 0.05;
           p1.vx = 0; p2.vx = 0;
           if (state.mode === 'online' && state.online.role === 'host') sendNetState();
+        } else if (state.roundOver && !state.intervalActive) {
+          // fim de round/match sem cinematic: mantém guest sincronizado
+          if (state.mode === 'online' && state.online.role === 'host') sendNetState();
         } else if (!state.roundOver && state.introTimer <= 0) {
           // Skull-broken confusion/sequence events
           updateSkullSequenceForFighter(p1, p2);
@@ -11049,6 +11498,7 @@
           const canUpdateFighter = (f) => !(perfActive && perfSlowFrame && f.id === state.perfectSlowmoTargetId);
           // ONLINE HOST: P2 controlled by guest input
           if (state.mode === 'online' && state.online.role === 'host') {
+            state.online._guestFrame = consumeOnlineGuestEdges();
             if (canUpdateFighter(p1)) updateFighter(p1, p2, P1_MAP);
             else { p1.vx *= 0.85; p1.charging=false; p1.charge=0; p1.punchHold=null; }
             if (canUpdateFighter(p2)) updateFighterOnlineP2(p2, p1);
@@ -11116,17 +11566,80 @@
   }
 
   // ------------------------------------------------------------
-  // ONLINE MULTIPLAYER (simple host-authoritative relay)
+  // ONLINE MULTIPLAYER (host-authoritative relay) + modos LOCAL/ONLINE
   // ------------------------------------------------------------
+  function getSavedNetConfig() {
+    const local = (function(){ try { return localStorage.getItem('pxb_ws_local') || 'ws://localhost:8080'; } catch(e){ return 'ws://localhost:8080'; } })();
+    const online = (function(){ try { return localStorage.getItem('pxb_ws_online') || ''; } catch(e){ return ''; } })();
+    const mode = (function(){ try { return localStorage.getItem('pxb_net_mode') || 'local'; } catch(e){ return 'local'; } })();
+    return { local, online, mode: mode === 'online' ? 'online' : 'local' };
+  }
+  function saveNetConfig(mode, url) {
+    try {
+      localStorage.setItem('pxb_net_mode', mode);
+      if (mode === 'local') localStorage.setItem('pxb_ws_local', url);
+      else localStorage.setItem('pxb_ws_online', url);
+    } catch(e){}
+  }
+  function suggestedOnlineWs() {
+    // Se o front estiver em GitHub Pages (https), o WS precisa ser wss:// em servidor separado.
+    // Não inventamos domínio: usamos o último salvo ou placeholder explícito.
+    const host = (location && location.hostname) ? String(location.hostname) : '';
+    const isLocalHost = !host || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.localhost');
+    if (host.endsWith('github.io')) return ''; // usuário deve informar o servidor WS (GitHub Pages é estático)
+    if (location && location.protocol === 'https:' && !isLocalHost) return 'wss://' + host.replace(/\/$/, '') + '/ws';
+    if (location && location.protocol === 'http:' && !isLocalHost) return 'ws://' + host + ':8080';
+    return '';
+  }
+  function currentNetUrl() {
+    const mode = state.online.netMode === 'online' ? 'online' : 'local';
+    return mode === 'online' ? (state.online.serverUrlOnline || '') : (state.online.serverUrlLocal || 'ws://localhost:8080');
+  }
+  function setNetMode(mode) {
+    state.online.netMode = mode === 'online' ? 'online' : 'local';
+    const input = document.getElementById('netServer');
+    const hint = document.getElementById('netModeHint');
+    const localBtn = document.getElementById('netModeLocal');
+    const onlineBtn = document.getElementById('netModeOnline');
+    const url = currentNetUrl();
+    state.online.serverUrl = url;
+    if (input) input.value = url;
+    if (localBtn) { localBtn.style.background = state.online.netMode === 'local' ? '#2b4a2f' : '#1a1a28'; localBtn.style.borderColor = state.online.netMode === 'local' ? '#7dff9a' : '#444'; }
+    if (onlineBtn) { onlineBtn.style.background = state.online.netMode === 'online' ? '#1f3a5a' : '#1a1a28'; onlineBtn.style.borderColor = state.online.netMode === 'online' ? '#6ecbff' : '#444'; }
+    if (hint) {
+      if (state.online.netMode === 'local') {
+        hint.innerHTML = 'LOCAL: rode <b>node server.js</b> no seu PC e conecte em <b>ws://localhost:8080</b> (ou IP da rede local).';
+      } else {
+        const gh = (location && String(location.hostname||'').endsWith('github.io'));
+        hint.innerHTML = 'ONLINE: use um servidor WebSocket <b>wss://</b> hospedado (Render/Railway/Fly/VPS) rodando o <b>server.js</b>.' +
+          (gh ? '<br><span style="color:#ffd166;">GitHub Pages hospeda só o front (estático). O WS precisa de outro servidor.</span>' : '') +
+          '<br>Front no GitHub Pages: publique este HTML no repositório e use o link do Pages.';
+      }
+    }
+    try { localStorage.setItem('pxb_net_mode', state.online.netMode); } catch(e){}
+  }
+
   function showOnlineMenu() {
     state.mode = 'menu';
+    const cfg = getSavedNetConfig();
+    state.online.netMode = cfg.mode;
+    state.online.serverUrlLocal = cfg.local || 'ws://localhost:8080';
+    state.online.serverUrlOnline = cfg.online || suggestedOnlineWs() || '';
+    state.online.serverUrl = currentNetUrl();
+    const localActive = state.online.netMode === 'local';
     setOverlay(
       'ONLINE (SALA)',
-      '<span class="muted">1) Rode o servidor: <b>npm install ws</b> e <b>node server.js</b><br>2) Um jogador cria a sala, o outro entra com o mesmo código.</span><br><br>' +
+      '<span class="muted">Escolha o modo de servidor. Host cria a sala; convidado entra com o mesmo código.</span><br><br>' +
       '<div style="display:flex;flex-direction:column;gap:10px;align-items:center;">' +
-      '<label style="font-size:8px;color:#a8a3b8;">SERVIDOR WS<br><input id="netServer" value="'+escapeHtml(state.online.serverUrl)+'" style="margin-top:6px;width:280px;padding:10px;background:#0f0f18;color:#fff;border:3px solid #5a5a78;font-family:inherit;font-size:9px;"></label>' +
-      '<label style="font-size:8px;color:#a8a3b8;">CÓDIGO DA SALA<br><input id="netRoom" value="'+escapeHtml(state.online.room||'BOXE1')+'" maxlength="12" style="margin-top:6px;width:280px;padding:10px;background:#0f0f18;color:#fff;border:3px solid #5a5a78;font-family:inherit;font-size:9px;text-transform:uppercase;"></label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">' +
+        '<button id="netModeLocal" style="font-family:inherit;font-size:8px;padding:8px 10px;color:#fff;border:2px solid '+(localActive?'#7dff9a':'#444')+';background:'+(localActive?'#2b4a2f':'#1a1a28')+';cursor:pointer;">LOCAL</button>' +
+        '<button id="netModeOnline" style="font-family:inherit;font-size:8px;padding:8px 10px;color:#fff;border:2px solid '+(!localActive?'#6ecbff':'#444')+';background:'+(!localActive?'#1f3a5a':'#1a1a28')+';cursor:pointer;">ONLINE</button>' +
+      '</div>' +
+      '<div id="netModeHint" style="font-size:7px;color:#a8a3b8;line-height:1.8;max-width:420px;text-align:center;"></div>' +
+      '<label style="font-size:8px;color:#a8a3b8;">SERVIDOR WS<br><input id="netServer" value="'+escapeHtml(state.online.serverUrl)+'" placeholder="ws://localhost:8080 ou wss://seu-servidor" style="margin-top:6px;width:320px;max-width:90vw;padding:10px;background:#0f0f18;color:#fff;border:3px solid #5a5a78;font-family:inherit;font-size:9px;"></label>' +
+      '<label style="font-size:8px;color:#a8a3b8;">CÓDIGO DA SALA<br><input id="netRoom" value="'+escapeHtml(state.online.room||'BOXE1')+'" maxlength="12" style="margin-top:6px;width:320px;max-width:90vw;padding:10px;background:#0f0f18;color:#fff;border:3px solid #5a5a78;font-family:inherit;font-size:9px;text-transform:uppercase;"></label>' +
       '<div id="netStatus" style="font-size:8px;color:#ffd166;line-height:1.8;min-height:20px;">'+escapeHtml(state.online.status||'offline')+'</div>' +
+      '<div id="netStats" style="font-size:7px;color:#8de7ff;line-height:1.8;min-height:16px;"></div>' +
       '</div>',
       [
         { label: 'CRIAR SALA (HOST)', className: 'primary', onClick: () => connectOnline('host') },
@@ -11134,6 +11647,14 @@
         { label: 'VOLTAR', className: '', onClick: () => { disconnectOnline(); showMenu(); } },
       ]
     );
+    setTimeout(() => {
+      const lb = document.getElementById('netModeLocal');
+      const ob = document.getElementById('netModeOnline');
+      if (lb) lb.onclick = () => setNetMode('local');
+      if (ob) ob.onclick = () => setNetMode('online');
+      setNetMode(state.online.netMode);
+      refreshNetStats();
+    }, 0);
   }
 
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
@@ -11142,14 +11663,51 @@
     state.online.status = msg;
     const el = document.getElementById('netStatus');
     if (el) el.textContent = msg;
+    refreshNetStats();
     addLog('[NET] ' + msg, 'sys');
+  }
+  function refreshNetStats() {
+    const el = document.getElementById('netStats');
+    if (!el) return;
+    const o = state.online;
+    if (!o.enabled && o.ping == null && !o.rtt) { el.textContent = ''; return; }
+    const ping = (o.rtt != null) ? (Math.round(o.rtt) + 'ms') : (o.ping != null ? (Math.round(o.ping) + 'ms') : '--');
+    const loss = o.stats && o.stats.sent > 0 ? Math.max(0, o.stats.sent - (o.stats.pongRecv||0)) : 0;
+    el.textContent = 'PING: ' + ping + ' | modo: ' + (o.netMode||'local') + ' | msgs: ↑' + (o.stats.sent||0) + ' ↓' + (o.stats.recv||0);
   }
 
   function disconnectOnline() {
+    stopNetPing();
     try { if (state.online.ws) state.online.ws.close(); } catch(_){}
     state.online.ws = null;
     state.online.enabled = false;
     state.online.role = null;
+    state.online.guestInput = null;
+    state.online.lastGuestInput = null;
+    state.online.lastAppliedInputSeq = -1;
+    state.online.lastStateSeq = -1;
+    state.online.inputBuffer = [];
+  }
+
+  let _netPingTimer = null;
+  function startNetPing() {
+    stopNetPing();
+    const tickPing = () => {
+      const ws = state.online.ws;
+      if (!ws || ws.readyState !== 1) return;
+      const id = ++state.online.pingSeq;
+      const now = performance.now();
+      state.online.lastPingAt = now;
+      try {
+        ws.send(JSON.stringify({ type: 'ping', id, t: now }));
+        state.online.stats.sent++;
+      } catch(_){}
+    };
+    tickPing();
+    _netPingTimer = setInterval(tickPing, 1000);
+  }
+  function stopNetPing() {
+    if (_netPingTimer) { clearInterval(_netPingTimer); _netPingTimer = null; }
   }
 
   function connectOnline(role) {
@@ -11159,10 +11717,19 @@
     const room = ((roomEl ? roomEl.value : state.online.room) || '').trim().toUpperCase();
     if (!serverUrl) { setNetStatus('Informe o servidor WS.'); return; }
     if (!room) { setNetStatus('Informe o código da sala.'); return; }
+    // Persist mode/url
+    state.online.serverUrl = serverUrl;
+    if (state.online.netMode === 'online') state.online.serverUrlOnline = serverUrl;
+    else state.online.serverUrlLocal = serverUrl;
+    saveNetConfig(state.online.netMode || 'local', serverUrl);
+
     disconnectOnline();
     state.online.serverUrl = serverUrl;
     state.online.room = room;
     state.online.role = role;
+    state.online.stats = { sent: 0, recv: 0, stateRecv: 0, inputRecv: 0, drops: 0, pongRecv: 0 };
+    state.online.pingSeq = 0; state.online.rtt = null; state.online.ping = null;
+    state.online.inputSeq = 0; state.online.lastAppliedInputSeq = -1; state.online.lastStateSeq = -1; state.online.stateSeq = 0;
     setNetStatus('Conectando em ' + serverUrl + '...');
 
     let ws;
@@ -11175,13 +11742,16 @@
     ws.onopen = () => {
       setNetStatus(role === 'host' ? 'Conectado. Criando sala ' + room + '...' : 'Conectado. Entrando na sala ' + room + '...');
       ws.send(JSON.stringify({ type: role === 'host' ? 'create' : 'join', room }));
+      startNetPing();
     };
     ws.onmessage = (ev) => {
       let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+      state.online.stats.recv++;
       handleNetMessage(msg);
     };
     ws.onerror = () => { setNetStatus('Erro de conexão. Verifique o servidor e o endereço.'); };
     ws.onclose = () => {
+      stopNetPing();
       if (state.online.enabled) {
         setNetStatus('Conexão encerrada.');
         state.online.enabled = false;
@@ -11195,23 +11765,49 @@
   }
 
   function handleNetMessage(msg) {
+    if (!msg) return;
+    if (msg.type === 'ping') {
+      // responder pong ao peer (relay repassa)
+      const ws = state.online.ws;
+      if (ws && ws.readyState === 1) {
+        try { ws.send(JSON.stringify({ type: 'pong', id: msg.id, t: msg.t, t2: performance.now() })); state.online.stats.sent++; } catch(_){}
+      }
+      return;
+    }
+    if (msg.type === 'pong') {
+      const now = performance.now();
+      const rtt = (typeof msg.t === 'number') ? (now - msg.t) : null;
+      if (rtt != null && isFinite(rtt)) {
+        state.online.rtt = rtt;
+        state.online.ping = rtt / 2;
+        state.online.stats.pongRecv = (state.online.stats.pongRecv || 0) + 1;
+        // jitter EWMA
+        const prev = state.online.jitter || 0;
+        state.online.jitter = prev ? (prev * 0.8 + Math.abs(rtt - (state.online._lastRtt || rtt)) * 0.2) : 0;
+        state.online._lastRtt = rtt;
+        refreshNetStats();
+      }
+      return;
+    }
     if (msg.type === 'error') { setNetStatus('Erro: ' + msg.message); return; }
     if (msg.type === 'created') {
       state.online.enabled = true;
       state.online.role = 'host';
       setNetStatus('Sala ' + msg.room + ' criada. Aguardando oponente...');
-      modePill.textContent = 'ONLINE (HOST)';
+      modePill.textContent = 'ONLINE ' + (state.online.netMode === 'online' ? 'WEB' : 'LOCAL') + ' (HOST)';
       return;
     }
     if (msg.type === 'joined') {
       state.online.enabled = true;
       state.online.role = 'guest';
       setNetStatus('Entrou na sala ' + msg.room + '. Aguardando início...');
-      modePill.textContent = 'ONLINE (GUEST)';
+      modePill.textContent = 'ONLINE ' + (state.online.netMode === 'online' ? 'WEB' : 'LOCAL') + ' (GUEST)';
       return;
     }
     if (msg.type === 'peer_joined') {
-      setNetStatus('Oponente conectado!');
+      setNetStatus('Oponente conectado! Sincronizando...');
+      // host envia ping imediato para medir latência
+      try { const ws=state.online.ws; if(ws&&ws.readyState===1){ const id=++state.online.pingSeq; ws.send(JSON.stringify({type:'ping',id,t:performance.now()})); state.online.stats.sent++; } } catch(_){}
       return;
     }
     if (msg.type === 'start') {
@@ -11228,11 +11824,53 @@
       return;
     }
     if (msg.type === 'input' && state.online.role === 'host') {
-      state.online.guestInput = msg.input || null;
+      const inp = msg.input || null;
+      if (inp) {
+        // ordenação por seq; descarta inputs velhos/duplicados para evitar regressão
+        const seq = (typeof msg.seq === 'number') ? msg.seq : (typeof inp.seq === 'number' ? inp.seq : (state.online.lastAppliedInputSeq + 1));
+        if (seq <= state.online.lastAppliedInputSeq && state.online.lastAppliedInputSeq >= 0) {
+          state.online.stats.drops++;
+          return;
+        }
+        const prev = state.online.lastGuestInput || state.online.guestInput || {};
+        // Rising edge por transição (mais confiável que só "pressed" perdido em rede)
+        const rise = (downKey, prevDownKey) => !!inp[downKey] && !prev[prevDownKey || downKey];
+        inp._edge = {
+          dodge: !!inp.dodge || rise('dodgeDown'),
+          jab: !!inp.jab || rise('jabDown'),
+          straight: !!inp.straight || rise('straightDown'),
+          cross: !!inp.cross || rise('crossDown'),
+          hook: !!inp.hook || rise('hookDown'),
+          uppercut: !!inp.uppercut || rise('uppercutDown'),
+          special: !!inp.special || rise('specialDown'),
+          special2: !!inp.special2 || rise('special2Down'),
+          slipL: !!inp.slipL || rise('slipLDown'),
+          slipR: !!inp.slipR || rise('slipRDown'),
+          bodyJab: !!inp.bodyJab || rise('bodyJabDown'),
+          bodyHook: !!inp.bodyHook || rise('bodyHookDown'),
+          mash: !!inp.mash || rise('jabDown') || rise('straightDown') || rise('crossDown') || rise('hookDown') || rise('uppercutDown') || rise('specialDown') || rise('special2Down') || rise('bodyJabDown') || rise('bodyHookDown')
+        };
+        inp.seq = seq;
+        inp._recvAt = performance.now();
+        inp._sentAt = msg.t || inp.t || 0;
+        state.online.lastGuestInput = state.online.guestInput;
+        state.online.guestInput = inp;
+        state.online.lastAppliedInputSeq = seq;
+        state.online.stats.inputRecv++;
+      }
+      // redundância: se veio prev e era o próximo esperado, não precisamos reprocessar (já tratamos no seq)
       return;
     }
     if (msg.type === 'state' && state.online.role === 'guest') {
-      applyNetState(msg.state);
+      const seq = (typeof msg.seq === 'number') ? msg.seq : (msg.state && typeof msg.state._seq === 'number' ? msg.state._seq : 0);
+      if (seq && seq < state.online.lastStateSeq) {
+        // pacote velho - ignorar (evita "voltar no tempo")
+        state.online.stats.drops++;
+        return;
+      }
+      state.online.lastStateSeq = seq || state.online.lastStateSeq;
+      applyNetState(msg.state, msg);
+      state.online.stats.stateRecv++;
       return;
     }
   }
@@ -11240,51 +11878,97 @@
   function startOnlineMatch() {
     state.online.enabled = true;
     resetMatch('online');
-    modePill.textContent = state.online.role === 'host' ? 'ONLINE (HOST)' : 'ONLINE (GUEST)';
+    const netLabel = (state.online.netMode === 'online' ? 'WEB' : 'LOCAL');
+    modePill.textContent = 'ONLINE ' + netLabel + ' (' + (state.online.role === 'host' ? 'HOST' : 'GUEST') + ')';
     p2NameEl.textContent = 'OPONENTE ONLINE';
-    addLog('Partida online iniciada (' + state.online.role + ').', 'sys');
+    addLog('Partida online iniciada (' + state.online.role + ', ' + netLabel + ', ping ' + (state.online.rtt!=null?Math.round(state.online.rtt)+'ms':'--') + ').', 'sys');
   }
 
   function keyIsDown(k) { return keys.has(String(k||'').toLowerCase()); }
   function keyJustPressed(k) { return justPressed.has(String(k||'').toLowerCase()); }
+
+  function consumeOnlineGuestEdges() {
+    // Retorna um objeto de input para o frame atual do host:
+    // - holds refletem o último estado recebido
+    // - edges são rising-edge calculados uma vez e consumidos
+    const raw = state.online.guestInput;
+    if (!raw) return {};
+    const e = raw._edge || {};
+    const inp = {
+      left: !!raw.left, right: !!raw.right, block: !!raw.block,
+      chargeDown: !!raw.chargeDown,
+      jabDown: !!raw.jabDown, straightDown: !!raw.straightDown, crossDown: !!raw.crossDown, hookDown: !!raw.hookDown, uppercutDown: !!raw.uppercutDown,
+      specialDown: !!raw.specialDown, special2Down: !!raw.special2Down, bodyJabDown: !!raw.bodyJabDown, bodyHookDown: !!raw.bodyHookDown,
+      dodge: !!e.dodge, jab: !!e.jab, straight: !!e.straight, cross: !!e.cross, hook: !!e.hook, uppercut: !!e.uppercut,
+      special: !!e.special, special2: !!e.special2, slipL: !!e.slipL, slipR: !!e.slipR, bodyJab: !!e.bodyJab, bodyHook: !!e.bodyHook,
+      mash: !!e.mash,
+      seq: raw.seq || 0, t: raw.t || 0
+    };
+    // consome edges (mantém holds)
+    if (raw._edge) {
+      raw._edge.dodge = raw._edge.jab = raw._edge.straight = raw._edge.cross = raw._edge.hook = raw._edge.uppercut = false;
+      raw._edge.special = raw._edge.special2 = raw._edge.slipL = raw._edge.slipR = raw._edge.bodyJab = raw._edge.bodyHook = raw._edge.mash = false;
+    }
+    // compat: também zera edges diretos para evitar reaplicação em código legado
+    raw.dodge = raw.jab = raw.straight = raw.cross = raw.hook = raw.uppercut = false;
+    raw.special = raw.special2 = raw.slipL = raw.slipR = raw.bodyJab = raw.bodyHook = raw.mash = false;
+    return inp;
+  }
   function sendNetInput() {
     const ws = state.online.ws;
     if (!ws || ws.readyState !== 1) return;
     const m = getActiveOnlineMap();
+    const seq = ++state.online.inputSeq;
+    const now = performance.now();
     const input = {
+      seq,
+      t: now,
       left: keyIsDown(m.left), right: keyIsDown(m.right), block: keyIsDown(m.block),
-      dodge: keyJustPressed(m.dodge),
-      // held states (for hold-to-charge punches)
+      // hold states (autoritativo para carga/guarda)
+      dodgeDown: keyIsDown(m.dodge),
       jabDown: keyIsDown(m.jab), straightDown: keyIsDown(m.straight), crossDown: keyIsDown(m.cross), hookDown: keyIsDown(m.hook), uppercutDown: keyIsDown(m.uppercut),
       specialDown: keyIsDown(m.special), special2Down: keyIsDown(m.special2), bodyJabDown: keyIsDown(m.bodyJab), bodyHookDown: keyIsDown(m.bodyHook),
-      // edge (legacy/fallback)
+      slipLDown: keyIsDown(m.slipL), slipRDown: keyIsDown(m.slipR),
+      chargeDown: keyIsDown(m.charge),
+      // edge (frame local) - host também recalcula por transição
+      dodge: keyJustPressed(m.dodge),
       jab: keyJustPressed(m.jab), straight: keyJustPressed(m.straight), cross: keyJustPressed(m.cross),
       hook: keyJustPressed(m.hook), uppercut: keyJustPressed(m.uppercut), special: keyJustPressed(m.special), special2: keyJustPressed(m.special2),
       slipL: keyJustPressed(m.slipL), slipR: keyJustPressed(m.slipR),
       bodyJab: keyJustPressed(m.bodyJab), bodyHook: keyJustPressed(m.bodyHook),
-      chargeDown: keyIsDown(m.charge),
       mash: keyJustPressed(m.mash) || keyJustPressed(m.jab) || keyJustPressed(m.straight) || keyJustPressed(m.cross) || keyJustPressed(m.hook) || keyJustPressed(m.uppercut) || keyJustPressed(m.special) || keyJustPressed(m.special2) || keyJustPressed(m.bodyJab) || keyJustPressed(m.bodyHook)
     };
-    ws.send(JSON.stringify({ type: 'input', input }));
+    // Envia também o último input (redundância) para reduzir perda em rajadas curtas
+    const payload = { type: 'input', seq, t: now, input };
+    if (state.online.lastSentInput && state.online.lastSentInput.seq === seq - 1) {
+      payload.prev = state.online.lastSentInput;
+    }
+    state.online.lastSentInput = input;
+    try { ws.send(JSON.stringify(payload)); state.online.stats.sent++; } catch(_){}
   }
 
   function sendNetState() {
     const ws = state.online.ws;
     if (!ws || ws.readyState !== 1) return;
+    const seq = ++state.online.stateSeq;
     const packF = (f) => ({
       x: f.x, y: f.y, vx: f.vx, vy: f.vy, facing: f.facing, hp: f.hp, maxHp: f.maxHp,
-      stamina: f.stamina, maxStamina: f.maxStamina, guarding: f.guarding, dodging: f.dodging,
+      stamina: f.stamina, maxStamina: f.maxStamina, guarding: f.guarding, guardMode: f.guardMode || null, dodging: f.dodging,
       dodgeDir: f.dodgeDir, dodgeTimer: f.dodgeTimer, dodgeType: f.dodgeType || null,
-      attack: f.attack ? {type:f.attack.type, phase:f.attack.phase, timer:f.attack.timer, hit:f.attack.hit, chargePowerUsed:f.attack.chargePowerUsed||0} : null,
+      attack: f.attack ? {type:f.attack.type, phase:f.attack.phase, timer:f.attack.timer, hit:f.attack.hit, chargePowerUsed:f.attack.chargePowerUsed||0, animFrame:f.attack.animFrame||0, lunge:f.attack.lunge||0, retract:f.attack.retract||0, recoverSpin:f.attack.recoverSpin||0} : null,
       hitstun: f.hitstun, invuln: f.invuln, hurtFlash: f.hurtFlash, ko: f.ko, down: f.down,
       knockdowns: f.knockdowns, downCount: f.downCount, downCountAcc: f.downCountAcc || 0, getUpMeter: f.getUpMeter, getUpNeeded: f.getUpNeeded,
       stunned: f.stunned, stunStars: f.stunStars, special: f.special, maxSpecial: f.maxSpecial,
       bodyParts: cloneBodyParts(f.bodyParts), bob: f.bob, foot: f.foot, specialFlash: f.specialFlash,
       charging: !!f.charging, charge: f.charge || 0, chargeMax: f.chargeMax || 90, perfectFlash: f.perfectFlash || 0, perfectCounter: f.perfectCounter || 0, counterFlash: f.counterFlash || 0,
       punchHold: f.punchHold ? { type: f.punchHold.type, frames: f.punchHold.frames } : null,
-      anim: f.anim ? { name: f.anim.name, frameIndex: f.anim.frameIndex, elapsed: f.anim.elapsed, finished: f.anim.finished, hold: !!f.anim.hold } : null
+      anim: f.anim ? { name: f.anim.name, frameIndex: f.anim.frameIndex, elapsed: f.anim.elapsed, finished: f.anim.finished, hold: !!f.anim.hold } : null,
+      hitReact: f.hitReact ? { t: f.hitReact.t, timer: f.hitReact.timer, dur: f.hitReact.dur, type: f.hitReact.type, dir: f.hitReact.dir, part: f.hitReact.part, blocked: !!f.hitReact.blocked, knockdown: !!f.hitReact.knockdown } : null,
+      actionLock: f.actionLock || 0, comboTimer: f.comboTimer || 0, comboCount: f.comboCount || 0, comboHand: f.comboHand || null, comboWindow: f.comboWindow || 0
     });
     const snap = {
+      _seq: seq,
+      _hostTime: performance.now(),
       round: state.round, timer: state.timer, scores: { ...state.scores },
       roundOver: state.roundOver, matchOver: state.matchOver, intervalActive: state.intervalActive, interval: state.interval,
       introTimer: state.introTimer, message: state.message, messageTimer: state.messageTimer || 0, winner: state.winner,
@@ -11295,13 +11979,31 @@
       perfectSlowmoTargetId: state.perfectSlowmoTargetId || null, perfectSlowmoDodgerId: state.perfectSlowmoDodgerId || null,
       crowdEnergy: state.crowdEnergy || 0, crowdCheer: state.crowdCheer || 0,
       cornerCare: state.cornerCare ? JSON.parse(JSON.stringify(state.cornerCare)) : null,
+      arenaDamageLevel: state.arenaDamageLevel || 0, arenaDebrisLevel: state.arenaDebrisLevel || 0,
+      streetMode: !!state.streetMode, streetTimer: state.streetTimer || 0,
+      clash: state.clash ? { type: state.clash.type, phase: state.clash.phase, timer: state.clash.timer, max: state.clash.max, tug: state.clash.tug, tugLimit: state.clash.tugLimit, exchange: state.clash.exchange, p1Score: state.clash.p1Score, p2Score: state.clash.p2Score, cinematicT: state.clash.cinematicT||0, powerTime: state.clash.powerTime||0, winner: state.clash.winner||null, loser: state.clash.loser||null } : null,
+      specialCinematic: state.specialCinematic ? { timer: state.specialCinematic.timer, max: state.specialCinematic.max } : null,
       p1: packF(p1), p2: packF(p2)
     };
-    ws.send(JSON.stringify({ type: 'state', state: snap }));
+    try {
+      ws.send(JSON.stringify({ type: 'state', seq, t: performance.now(), state: snap }));
+      state.online.stats.sent++;
+    } catch(_){}
   }
 
-  function applyNetState(s) {
+  function applyNetState(s, meta) {
     if (!s) return;
+    const now = performance.now();
+    // estatísticas de tempo/sincronia
+    if (meta && typeof meta.t === 'number') {
+      const transit = Math.max(0, now - meta.t);
+      state.online._transit = transit;
+      // estimativa de one-way (aprox): usa RTT/2 se disponível, senão transit
+      const ow = (state.online.rtt != null) ? (state.online.rtt / 2) : transit;
+      state.online.oneWay = ow;
+    }
+    state.online.lastStateAt = now;
+
     state.round = s.round; state.timer = s.timer; state.scores = s.scores || state.scores;
     state.roundOver = s.roundOver; state.matchOver = s.matchOver; state.intervalActive = s.intervalActive; state.interval = s.interval;
     state.introTimer = s.introTimer; state.message = s.message; state.messageTimer = s.messageTimer || 0; state.winner = s.winner;
@@ -11316,6 +12018,24 @@
     state.crowdEnergy = s.crowdEnergy || state.crowdEnergy || 0;
     state.crowdCheer = s.crowdCheer || 0;
     state.cornerCare = s.cornerCare || null;
+    if (s.arenaDamageLevel !== undefined) state.arenaDamageLevel = s.arenaDamageLevel;
+    if (s.arenaDebrisLevel !== undefined) state.arenaDebrisLevel = s.arenaDebrisLevel;
+    if (s.streetMode !== undefined) state.streetMode = !!s.streetMode;
+    if (s.streetTimer !== undefined) state.streetTimer = s.streetTimer || 0;
+    if (s.clash === null) state.clash = null;
+    else if (s.clash) {
+      // snapshot leve do clash para visual/sincronia do guest
+      if (!state.clash) state.clash = { type: s.clash.type || 'charged' };
+      Object.assign(state.clash, s.clash);
+    }
+    if (s.specialCinematic === null) {
+      // não derruba cinematic local se o host já terminou mas queremos evitar flicker; apenas limpa
+      if (!s.specialCinematic) state.specialCinematic = state.specialCinematic && s.specialCinematic.timer > 2 ? state.specialCinematic : null;
+    } else if (s.specialCinematic) {
+      if (!state.specialCinematic) state.specialCinematic = { timer: s.specialCinematic.timer, max: s.specialCinematic.max || 540 };
+      state.specialCinematic.timer = s.specialCinematic.timer;
+      state.specialCinematic.max = s.specialCinematic.max || state.specialCinematic.max;
+    }
     if (s.refAnim && state.refAnim) {
       state.refAnim.name = s.refAnim.name;
       state.refAnim.frameIndex = s.refAnim.frameIndex || 0;
@@ -11325,10 +12045,24 @@
     } else if (state.refAnim) {
       state.refAnim.name = null; state.refAnim.finished = true;
     }
+
+    const smooth = (cur, target, maxDelta) => {
+      const d = target - cur;
+      if (Math.abs(d) > maxDelta) return target; // snap em diferença grande
+      return cur + d * 0.35; // leve suavização
+    };
     const applyF = (f, src) => {
-      if (!src) return;
+      if (!src || !f) return;
       const anim = src.anim;
+      const prevX = f.x, prevY = f.y, prevVx = f.vx, prevVy = f.vy;
       Object.keys(src).forEach(k => { if (k !== 'anim') f[k] = src[k]; });
+      // interpolação suave de posição para reduzir jitter (sem quebrar golpes grandes)
+      if (typeof src.x === 'number') f.x = smooth(prevX, src.x, 90);
+      if (typeof src.y === 'number') f.y = smooth(prevY, src.y, 90);
+      if (typeof src.vx === 'number') f.vx = smooth(prevVx, src.vx, 12);
+      if (typeof src.vy === 'number') f.vy = smooth(prevVy, src.vy, 12);
+      // snap forte em knockdown/ko para evitar "derrapar"
+      if (src.ko || src.down || src.hitstun > 10) { f.x = src.x; f.y = src.y; f.vx = src.vx; f.vy = src.vy; }
       if (anim && f.anim) {
         f.anim.name = anim.name;
         f.anim.frameIndex = anim.frameIndex || 0;
