@@ -58,7 +58,6 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // raiz serve o jogo
   if (pathname === '/' || pathname === '/index.html') {
     const candidates = ['index.html', 'jogoboxluta ver1.html', 'jogoboxluta ver1.htm'];
     for (const name of candidates) {
@@ -71,13 +70,14 @@ const server = http.createServer((req, res) => {
   }
 
   // arquivos estáticos locais (somente dentro da pasta)
-  const safe = path.normalize(pathname).replace(/^([.][.][/\])+/, '');
+  const safe = path.normalize(pathname).replace(/^(\.\.\/)+/, '');
   const filePath = path.join(ROOT, safe);
   if (!filePath.startsWith(ROOT)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;
   }
+
   if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) return serveFile(res, filePath);
 
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
@@ -85,7 +85,7 @@ const server = http.createServer((req, res) => {
 });
 
 const wss = new WebSocket.Server({ server });
-const rooms = new Map(); // roomCode -> { host, guest, createdAt }
+const rooms = new Map(); // roomCode -> { host, guest, roomName, createdAt }
 
 function send(ws, obj) {
   if (ws && ws.readyState === WebSocket.OPEN) {
@@ -94,7 +94,7 @@ function send(ws, obj) {
 }
 
 function roomInfo(room) {
-  return { host: !!room.host, guest: !!room.guest };
+  return { host: !!room.host, guest: !!room.guest, roomName: room.roomName };
 }
 
 function cleanupRoom(code) {
@@ -121,21 +121,25 @@ wss.on('connection', (ws, req) => {
     }
 
     if (msg.type === 'create') {
-      const code = String(msg.room || '').trim().toUpperCase().slice(0, 12);
-      if (!code) return send(ws, { type: 'error', message: 'Código de sala inválido.' });
+      let roomName = (msg.roomName || 'Sala Pixel Boxe').trim() || 'Sala Pixel Boxe';
+      const code = String(msg.room || '').trim().toUpperCase().slice(0, 6);
+      if (!/^[0-9]{6}$/.test(code)) {
+        return send(ws, { type: 'error', message: 'Código inválido. Use 6 dígitos numéricos.' });
+      }
       let room = rooms.get(code);
-      if (!room) { room = { host: null, guest: null, createdAt: Date.now() }; rooms.set(code, room); }
+      if (!room) { room = { host: null, guest: null, roomName: roomName, createdAt: Date.now() }; rooms.set(code, room); }
       if (room.host && room.host.readyState === WebSocket.OPEN) {
         return send(ws, { type: 'error', message: 'Sala já tem host. Use outro código ou entre como convidado.' });
       }
       room.host = ws; ws._room = code; ws._role = 'host';
-      send(ws, { type: 'created', room: code, role: 'host', serverTime: Date.now() });
+      room.roomName = roomName;
+      send(ws, { type: 'created', room: code, role: 'host', roomName: roomName, serverTime: Date.now() });
       if (room.guest && room.guest.readyState === WebSocket.OPEN) send(room.guest, { type: 'peer_joined' });
       return;
     }
 
     if (msg.type === 'join') {
-      const code = String(msg.room || '').trim().toUpperCase().slice(0, 12);
+      const code = String(msg.room || '').trim().toUpperCase().slice(0, 6);
       const room = rooms.get(code);
       if (!room || !room.host || room.host.readyState !== WebSocket.OPEN) {
         return send(ws, { type: 'error', message: 'Sala não encontrada. Peça o código do host.' });

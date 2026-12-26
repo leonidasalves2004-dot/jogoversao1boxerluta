@@ -620,6 +620,7 @@
 
         <div class="center-hud">
           <div class="round-label" id="roundLabel">ROUND 1 / 3</div>
+          <button class="btn-pause" id="btnPause" style="position:absolute; right:10px; top:10px; padding:8px 12px; font-size:10px; background:#1a1a28; color:#fff; border:2px solid #444; cursor:pointer;">PAUSA</button>
           <div class="timer" id="timer">60</div>
           <div class="score-row">
             <span class="score-p1" id="scoreP1">0</span>
@@ -661,6 +662,11 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="game-controls-bar" id="gameControlsBar" style="display:flex;gap:10px;justify-content:center;margin:10px 0;padding:8px;background:#141420;border:3px solid #3a3a56;box-shadow:4px 4px 0 #000;">
+        <button id="btnPauseMain" style="font-family:inherit;font-size:10px;padding:10px 20px;background:#1a1a28;color:#fff;border:3px solid #444;cursor:pointer;box-shadow:3px 3px 0 #000;">PAUSA</button>
+        <button id="btnMenuMain" style="font-family:inherit;font-size:10px;padding:10px 20px;background:#1a1a28;color:#fff;border:3px solid #444;cursor:pointer;box-shadow:3px 3px 0 #000;">MENU</button>
       </div>
 
       <div class="mobile-controls" id="mobileControls">
@@ -1264,11 +1270,151 @@
   document.getElementById('btnFullscreenTop')?.addEventListener('click', toggleFullscreenMode);
   document.getElementById('btnFullscreen')?.addEventListener('click', toggleFullscreenMode);
 
+  function showGameMenu() {
+    if (!state.running || state.matchOver) return;
+    // Pausa o jogo ao abrir o menu
+    if (!state.paused) {
+      state.paused = true;
+      syncMobilePauseBtn();
+      const pauseBtn = document.getElementById('btnPauseMain');
+      if (pauseBtn) pauseBtn.textContent = 'RETOMAR';
+    }
+    setOverlay('MENU', '<span class="muted">Escolha uma opção:</span>', [
+      { label: 'RETOMAR', className: 'primary', onClick: () => { 
+        if (state.paused) { state.paused = false; syncMobilePauseBtn(); const b = document.getElementById('btnPauseMain'); if (b) b.textContent = 'PAUSA'; } 
+        hideOverlay(); 
+      }},
+      { label: 'REINICIAR', className: 'blue', onClick: () => { 
+        state.paused = false; syncMobilePauseBtn(); const b = document.getElementById('btnPauseMain'); if (b) b.textContent = 'PAUSA'; 
+        hideOverlay(); 
+        resetMatch(state.mode); 
+      }},
+      { label: 'VELOCIDADE 1x', className: '', onClick: () => { 
+        state.gameSpeed = 1; try{localStorage.setItem('pxb_gameSpeed',1);}catch(e){} updateSpeedDisplay(); 
+        setNetStatus('Velocidade alterada para 1x'); 
+      }},
+      { label: 'VELOCIDADE 2x', className: '', onClick: () => { 
+        state.gameSpeed = 2; try{localStorage.setItem('pxb_gameSpeed',2);}catch(e){} updateSpeedDisplay(); 
+        setNetStatus('Velocidade alterada para 2x'); 
+      }},
+      { label: 'MENU PRINCIPAL', className: '', onClick: () => { state.paused = false; syncMobilePauseBtn(); showMenu(); } }
+    ]);
+  }
+
   function syncMobilePauseBtn(){ const b=document.getElementById('btnMobilePause'); if(b) b.textContent = state.paused ? 'RETOMAR' : 'PAUSA'; }
+  function showPauseConsentNotification(from) {
+    // Remove notificação anterior se existir
+    const existing = document.getElementById('pauseConsentNotif');
+    if (existing) existing.remove();
+    
+    // Cria notificação
+    const notif = document.createElement('div');
+    notif.id = 'pauseConsentNotif';
+    notif.style.cssText = 'position:fixed;top:20px;right:20px;background:#1a1a28;border:3px solid #ffd166;padding:16px;z-index:9999;max-width:300px;box-shadow:4px 4px 0 #000;font-family:inherit;';
+    notif.innerHTML = '<div style="font-size:10px;color:#ffd166;margin-bottom:10px;">PEDIDO DE PAUSE</div>' +
+      '<div style="font-size:8px;color:#a8a3b8;margin-bottom:12px;">O oponente pediu para pausar o jogo. Aceitar?</div>' +
+      '<div style="display:flex;gap:8px;">' +
+      '<button id="pauseAcceptBtn" style="font-family:inherit;font-size:8px;padding:8px 12px;background:#2b4a2f;color:#7dff9a;border:2px solid #7dff9a;cursor:pointer;">SIM</button>' +
+      '<button id="pauseRejectBtn" style="font-family:inherit;font-size:8px;padding:8px 12px;background:#5a1e2a;color:#ff7a86;border:2px solid #ff7a86;cursor:pointer;">NÃO</button>' +
+      '</div>' +
+      '<div id="pauseTimer" style="font-size:7px;color:#a8a3b8;margin-top:8px;">Expira em 20s</div>';
+    document.body.appendChild(notif);
+    
+    // Timeout de 20 segundos
+    let timeLeft = 20;
+    const timerInterval = setInterval(() => {
+      timeLeft--;
+      const timerEl = document.getElementById('pauseTimer');
+      if (timerEl) timerEl.textContent = 'Expira em ' + timeLeft + 's';
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        notif.remove();
+        // Envia resposta de rejeição (timeout = recusar)
+        const ws = state.online.ws;
+        if (ws && ws.readyState === 1) {
+          ws.send(JSON.stringify({ type: 'pause_response', accepted: false, from: state.online.role }));
+          state.online.stats.sent++;
+        }
+      }
+    }, 1000);
+    
+    // Botão SIM
+    document.getElementById('pauseAcceptBtn').onclick = () => {
+      clearInterval(timerInterval);
+      notif.remove();
+      const ws = state.online.ws;
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: 'pause_response', accepted: true, from: state.online.role }));
+        state.online.stats.sent++;
+      }
+      // Pausa localmente também
+      state.paused = true;
+      syncMobilePauseBtn();
+      setOverlay('PAUSADO', '<span class="muted">Jogo pausado por acordo dos dois jogadores.</span>', [
+        { label: 'RETOMAR', className: 'primary', onClick: () => { 
+          if (state.paused) { 
+            state.paused = false; 
+            syncMobilePauseBtn(); 
+            const ws2 = state.online.ws;
+            if (ws2 && ws2.readyState === 1) {
+              ws2.send(JSON.stringify({ type: 'resume_request', from: state.online.role }));
+              state.online.stats.sent++;
+            }
+          } 
+          hideOverlay(); 
+        }},
+        { label: 'CONTROLES', className: 'blue', onClick: () => { state.paused = false; syncMobilePauseBtn(); showControlsMenu('p1'); } },
+        { label: 'MENU PRINCIPAL', className: '', onClick: () => { state.paused = false; syncMobilePauseBtn(); showMenu(); } }
+      ]);
+    };
+    
+    // Botão NÃO
+    document.getElementById('pauseRejectBtn').onclick = () => {
+      clearInterval(timerInterval);
+      notif.remove();
+      const ws = state.online.ws;
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: 'pause_response', accepted: false, from: state.online.role }));
+        state.online.stats.sent++;
+      }
+      setNetStatus('Pause recusado.');
+    };
+  }
+
   function togglePause() {
     if (!state.running || state.matchOver || state.mode === 'menu') return;
+    
+    // Modo online: pedir consentimento do outro jogador
+    if (state.mode === 'online' && state.online.enabled) {
+      // Verifica cooldown (10 segundos)
+      const now = performance.now();
+      if (state.online.pauseCooldown > 0 && (now - state.online.pauseCooldown) < 10000) {
+        setNetStatus('Aguarde ' + Math.ceil((10000 - (now - state.online.pauseCooldown)) / 1000) + 's para pedir pause novamente.');
+        return;
+      }
+      // Se já há pedido pendente, não permite outro
+      if (state.online.pauseRequestPending) {
+        setNetStatus('Já há um pedido de pause pendente.');
+        return;
+      }
+      // Envia pedido de pause
+      const ws = state.online.ws;
+      if (ws && ws.readyState === 1) {
+        state.online.pauseRequestPending = true;
+        state.online.pauseRequestTime = now;
+        state.online.pauseCooldown = now;
+        ws.send(JSON.stringify({ type: 'pause_request', from: state.online.role, t: now }));
+        state.online.stats.sent++;
+        setNetStatus('Pedido de pause enviado. Aguardando resposta do oponente...');
+      }
+      return;
+    }
+    
+    // Modo offline: pause imediato
     state.paused = !state.paused;
     syncMobilePauseBtn();
+    const pauseBtn = document.getElementById('btnPauseMain');
+    if (pauseBtn) pauseBtn.textContent = state.paused ? 'RETOMAR' : 'PAUSA';
     if (state.paused) {
       setOverlay('PAUSADO', '<span class="muted">Jogo pausado. Você pode retomar, ajustar controles ou voltar ao menu.</span>', [
         { label: 'RETOMAR', className: 'primary', onClick: () => { if (state.paused) { state.paused = false; syncMobilePauseBtn(); } hideOverlay(); } },
@@ -1280,6 +1426,10 @@
     }
   }
   document.getElementById('btnMobilePause')?.addEventListener('click', togglePause);
+  const btnPauseMain = document.getElementById('btnPauseMain');
+  if (btnPauseMain) btnPauseMain.addEventListener('click', togglePause);
+  const btnMenuMain = document.getElementById('btnMenuMain');
+  if (btnMenuMain) btnMenuMain.addEventListener('click', showGameMenu);
   document.getElementById('btnMobileConfig')?.addEventListener('click', () => {
     if (state.running && !state.matchOver && !state.paused) { state.paused = true; syncMobilePauseBtn(); }
     controlCapture = null;
@@ -1474,15 +1624,27 @@
       serverUrlLocal: (function(){ try { return localStorage.getItem('pxb_ws_local') || 'ws://localhost:8080'; } catch(e){ return 'ws://localhost:8080'; } })(),
       serverUrlOnline: (function(){ try { return localStorage.getItem('pxb_ws_online') || ''; } catch(e){ return ''; } })(),
       serverUrl: 'ws://localhost:8080',
+      gameSpeed: (function(){ try { return localStorage.getItem('pxb_gameSpeed') || 1; } catch(e){ return 1; } })(),
+      preferredSide: (function(){ try { return localStorage.getItem('pxb_online_side') || 'p1'; } catch(e){ return 'p1'; } })(), // host preference: p1=azul, p2=vermelho
+      localSide: 'p1',
+      remoteSide: 'p2',
+      autoJoin: false,
+      autoRole: null,
       ping: null, rtt: null, lastPingAt: 0, pingSeq: 0,
       inputSeq: 0, lastAppliedInputSeq: -1, lastStateSeq: -1, stateSeq: 0,
       guestInput: null, lastGuestInput: null, _guestMashPrev: false,
       lastStateAt: 0, clockSkew: 0, jitter: 0, packetLoss: 0,
       inputBuffer: [], lastSentInput: null,
-      stats: { sent: 0, recv: 0, stateRecv: 0, inputRecv: 0, drops: 0 }
+      stats: { sent: 0, recv: 0, stateRecv: 0, inputRecv: 0, drops: 0 },
+      pauseRequestPending: false,  // se há pedido de pause pendente
+      pauseRequestTime: 0,        // timestamp do pedido
+      pauseCooldown: 0,          // cooldown para evitar spam (10s)
+      pauseRequestFrom: null,     // quem pediu o pause
+      pauseNotificationEl: null  // elemento de notificação
     }
   };
-  // Compat: serverUrl reflete modo atual + auto-config por querystring (?ws= / ?server= / ?mode=local|online / ?room=)
+  // Compat: serverUrl reflete modo atual + auto-config por querystring
+  // (?ws= / ?server= / ?net=local|online / ?room= / ?role=host|guest / ?side=blue|red|p1|p2 / ?autojoin=1)
   (function syncOnlineUrlFromMode(){
     const o = state.online;
     try {
@@ -1490,16 +1652,37 @@
       const ws = q.get('ws') || q.get('server') || q.get('wss');
       const mode = q.get('net') || q.get('modeNet');
       const room = q.get('room') || q.get('sala');
+      const role = (q.get('role') || q.get('as') || '').toLowerCase();
+      const side = (q.get('side') || q.get('lado') || '').toLowerCase();
+      const hostSideParam = (q.get('hostside') || q.get('hostSide') || '').toLowerCase();
+      const auto = (q.get('autojoin') || q.get('join') || q.get('auto') || '').toLowerCase();
       if (mode === 'local' || mode === 'online') o.netMode = mode;
       if (ws) {
         const clean = String(ws).trim();
         if (clean.startsWith('ws://') || clean.startsWith('wss://')) {
           if (o.netMode === 'online' || clean.startsWith('wss://')) { o.netMode = 'online'; o.serverUrlOnline = clean; }
-          else { o.serverUrlLocal = clean; }
+          else { o.netMode = 'local'; o.serverUrlLocal = clean; }
           o.serverUrl = clean;
         }
       }
       if (room) o.room = String(room).trim().toUpperCase().slice(0, 12);
+      if (side === 'blue' || side === 'p1' || side === 'azul') o.preferredSide = 'p1';
+      if (side === 'red' || side === 'p2' || side === 'vermelho') o.preferredSide = 'p2';
+      if (hostSideParam === 'blue' || hostSideParam === 'p1' || hostSideParam === 'azul') o.hostSide = 'p1';
+      if (hostSideParam === 'red' || hostSideParam === 'p2' || hostSideParam === 'vermelho') o.hostSide = 'p2';
+      // Se veio link de convite com hostSide e eu sou guest, já define meu lado local (oposto)
+      if ((role === 'guest' || auto === '1' || auto === 'true') && o.hostSide) {
+        o.localSide = o.hostSide === 'p1' ? 'p2' : 'p1';
+        o.remoteSide = o.hostSide;
+      }
+      if (role === 'host' || role === 'guest') o.autoRole = role;
+      if (auto === '1' || auto === 'true' || auto === 'yes' || auto === 'host' || auto === 'guest') {
+        o.autoJoin = true;
+        if (auto === 'host' || auto === 'guest') o.autoRole = auto;
+      }
+      // Link de convite: room+role=guest => abre pronto para entrar
+      if (room && role === 'guest') o.autoJoin = true;
+      if (room && role === 'host' && (q.get('autojoin') || q.get('auto'))) o.autoJoin = true;
     } catch(_){}
     if (o.netMode === 'online' && o.serverUrlOnline) o.serverUrl = o.serverUrlOnline;
     else { o.netMode = o.netMode === 'online' ? 'online' : 'local'; o.serverUrl = (o.netMode === 'online' ? (o.serverUrlOnline || '') : (o.serverUrlLocal || 'ws://localhost:8080')); }
@@ -1553,16 +1736,22 @@
     state.arenaDebrisLevel = 0; // poluição visual (limpa pela equipe no intervalo)
     state.cleanupCrew = null;
     state.doubleDown = false;
-    p2NameEl.textContent = mode === 'cpu' ? 'CPU "MARTELO" SILVA' : (mode === 'online' ? 'OPONENTE ONLINE' : 'VERMELHO "GANCHO" LIMA');
-    modePill.textContent = mode === 'cpu' ? '1P VS CPU' : (mode === 'online' ? 'ONLINE' : '2P LOCAL');
+    // Training mode: punching bag
+    state.trainingBag = null;
+    state.trainingScore = 0;
+    state.trainingHits = 0;
+    if (mode === 'training') {
+      state.trainingBag = { x: W/2, y: GROUND_Y, vx: 0, vy: 0, angle: 0, angularVel: 0, hp: 100, maxHp: 100, hitFlash: 0, sway: 0, swayVel: 0, swayCorrection: 0, tearing: false, tearTimer: 0, tearProgress: 0, stuffing: [], replaced: false };
+      state.infiniteTime = true;
+    }
+    p2NameEl.textContent = mode === 'cpu' ? 'CPU "MARTELO" SILVA' : (mode === 'online' ? 'OPONENTE ONLINE' : (mode === 'training' ? 'SACO DE PANCADA' : 'VERMELHO "GANCHO" LIMA'));
+    modePill.textContent = mode === 'cpu' ? '1P VS CPU' : (mode === 'online' ? 'ONLINE' : (mode === 'training' ? 'TREINO' : '2P LOCAL'));
     resetRound(true);
     updateHud();
     hideOverlay();
-    addLog(mode === 'cpu' ? 'Modo 1P vs CPU iniciado.' : (mode === 'online' ? 'Modo online iniciado.' : 'Modo 2P local iniciado.'), 'sys');
-    addLog('Round 1... lutem!', 'sys');
-    judgeSpeak('fight');
-    crowdChant('big');
-    sfxBell();
+    addLog(mode === 'cpu' ? 'Modo 1P vs CPU iniciado.' : (mode === 'online' ? 'Modo online iniciado.' : (mode === 'training' ? 'Modo Treino iniciado. Academia de Boxe.' : 'Modo 2P local iniciado.')), 'sys');
+    if (mode === 'training') addLog('Acerte o saco de pancada com diferentes golpes!', 'sys');
+    else { addLog('Round 1... lutem!', 'sys'); judgeSpeak('fight'); crowdChant('big'); sfxBell(); }
   }
 
   function resetRound(full = false, preserve = null) {
@@ -3597,10 +3786,11 @@
     state.doubleDown = bothDown;
 
     // referee count (in double down, only p1 advances the shared count)
+    // Usar dtMs puro para manter contagem de queda independente da velocidade do jogo
     const street = !!state.streetMode;
     const canAdvanceCount = !bothDown || f.id === 'p1';
     if (canAdvanceCount) {
-      f.downCountAcc++;
+      f.downCountAcc += dtMs;
       if (f.downCountAcc >= 60) {
         f.downCountAcc = 0;
         f.downCount++;
@@ -3958,8 +4148,8 @@
     // start punch hold (any punch button). First down wins (priority order).
     for (const [type, key] of punchKeys) {
       if (key && keyDownF(f, key)) {
-        // If special is not ready, ignore it (don't block other punches)
-        if ((type === 'special' || type === 'special2') && (f.special < f.maxSpecial || f.stamina < 8)) continue;
+        // If special is not ready, ignore it (don't block other punches) - use AND to match canAttack
+        if ((type === 'special' || type === 'special2') && (f.special < f.maxSpecial && f.stamina < 8)) continue;
         f.punchHold = { type, frames: 0, key };
         consumePressedF(f, key);
         return;
@@ -4080,9 +4270,9 @@
     defender.invuln = Math.max(defender.invuln, 16);
     defender.perfectCounter = 180; // janela de contra-ataque perfeito
     defender.counterFlash = 120;
-    // reward perfect dodge: stamina/special boost
+    // reward perfect dodge: stamina boost only (removed special boost to prevent infinite special exploit)
     defender.stamina = clamp(defender.stamina + 14, 0, defender.maxStamina);
-    defender.special = clamp(defender.special + 16, 0, defender.maxSpecial);
+    // defender.special = clamp(defender.special + 16, 0, defender.maxSpecial); // removido para evitar exploit de especial infinito
     // punish attacker: locked in slow motion
     attacker.hitstun = Math.max(attacker.hitstun, 26);
     attacker.attack = null;
@@ -4467,6 +4657,7 @@
 
   function endRound(winner, reason) {
     if (state.roundOver) return;
+    if (state.mode === 'training') return; // No rounds in training mode
     state.roundOver = true;
     state.roundFreeze = 150;
     state.winner = winner;
@@ -4959,6 +5150,7 @@
       [
         { label: '1 JOGADOR (VS CPU)', className: 'primary', onClick: () => resetMatch('cpu') },
         { label: '2 JOGADORES (LOCAL)', className: 'blue', onClick: () => resetMatch('pvp') },
+        { label: 'TREINO (ACADEMIA)', className: 'primary', onClick: () => resetMatch('training') },
         { label: 'ONLINE (SALA)', className: '', onClick: () => showOnlineMenu() },
         { label: (state.infiniteTime ? 'TEMPO INFINITO: ON' : 'TEMPO INFINITO: OFF'), className: '', onClick: () => { state.infiniteTime = !state.infiniteTime; showMenu(); } },
         { label: 'CONTROLES', className: '', onClick: () => showControlsMenu('p1') },
@@ -5007,9 +5199,14 @@
     if (p2ResText) p2ResText.textContent = Math.round(p2Res) + '%';
     if (p1ResBar) p1ResBar.className = 'bar-fill res' + (p1Res <= 25 ? ' critical' : p1Res <= 50 ? ' low' : '');
     if (p2ResBar) p2ResBar.className = 'bar-fill res' + (p2Res <= 25 ? ' critical' : p2Res <= 50 ? ' low' : '');
-    timerEl.textContent = state.infiniteTime ? '∞' : state.timer;
+    if (state.mode !== 'training') {
+      timerEl.textContent = state.infiniteTime ? '∞' : state.timer;
+      timerEl.classList.toggle('danger', !state.infiniteTime && state.timer <= 10);
+    }
     timerEl.classList.toggle('danger', !state.infiniteTime && state.timer <= 10);
-    roundLabel.textContent = `ROUND ${Math.min(state.round, MAX_ROUNDS)} / ${MAX_ROUNDS}`;
+    if (state.mode !== 'training') {
+      roundLabel.textContent = `ROUND ${Math.min(state.round, MAX_ROUNDS)} / ${MAX_ROUNDS}`;
+    }
     scoreP1El.textContent = state.scores.p1;
     scoreP2El.textContent = state.scores.p2;
 
@@ -5108,8 +5305,463 @@
     ctx.fillStyle = '#232328'; ctx.fillRect(0, GROUND_Y + 2, W, 2);
   }
 
+  function drawGymBackground() {
+    // Gym floor
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#2a2420');
+    g.addColorStop(0.5, '#1a1814');
+    g.addColorStop(1, '#0e0c0a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    
+    // Floor tiles
+    ctx.fillStyle = '#3a3430';
+    for (let y = GROUND_Y; y < H; y += 40) {
+      for (let x = 0; x < W; x += 60) {
+        ctx.fillRect(x, y, 58, 38);
+      }
+    }
+    ctx.fillStyle = '#2a2420';
+    for (let y = GROUND_Y; y < H; y += 40) {
+      for (let x = 0; x < W; x += 60) {
+        ctx.fillRect(x + 58, y, 2, 38);
+        ctx.fillRect(x, y + 38, 60, 2);
+      }
+    }
+    
+    // Walls
+    ctx.fillStyle = '#1a1814';
+    ctx.fillRect(0, 0, W, 60);
+    ctx.fillStyle = '#2a2420';
+    ctx.fillRect(0, 60, W, 4);
+    
+    // Gym equipment on sides
+    // Left side - weights
+    ctx.fillStyle = '#4a4440';
+    ctx.fillRect(30, 80, 20, 60);
+    ctx.fillRect(55, 90, 15, 50);
+    ctx.fillStyle = '#6a6460';
+    ctx.fillRect(32, 82, 16, 8);
+    ctx.fillRect(57, 92, 11, 8);
+    
+    // Right side - weights
+    ctx.fillStyle = '#4a4440';
+    ctx.fillRect(W-50, 80, 20, 60);
+    ctx.fillRect(W-75, 90, 15, 50);
+    ctx.fillStyle = '#6a6460';
+    ctx.fillRect(W-48, 82, 16, 8);
+    ctx.fillRect(W-73, 92, 11, 8);
+    
+    // Training area markers
+    ctx.strokeStyle = '#4a4440';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([10, 10]);
+    ctx.strokeRect(W/2 - 120, GROUND_Y - 100, 240, 100);
+    ctx.setLineDash([]);
+    
+    // Lighting
+    ctx.fillStyle = 'rgba(255, 200, 100, 0.05)';
+    ctx.fillRect(W/2 - 200, 0, 400, H);
+    
+    // "ACADEMIA DE BOXE" sign
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '16px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ACADEMIA DE BOXE', W/2, 40);
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.fillStyle = '#a8a3b8';
+    ctx.fillText('MODO TREINO', W/2, 60);
+  }
+
+  function drawTrainingBag() {
+    const bag = state.trainingBag;
+    if (!bag) return;
+    
+    // Draw stuffing particles (when tearing)
+    if (bag.tearing) {
+      for (const s of bag.stuffing) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, s.life / 30);
+        ctx.fillStyle = s.color;
+        if (s.isFabric) {
+          ctx.fillRect(s.x - s.size/2, s.y - s.size/2, s.size, s.size);
+        } else {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      
+      // Draw tearing bag
+      ctx.save();
+      ctx.translate(bag.x, bag.y - 120);
+      
+      const tearProgress = bag.tearProgress;
+      
+      // Bag body with tear effect
+      ctx.globalAlpha = 1 - tearProgress * 0.8;
+      
+      // Left half of bag (tearing away)
+      ctx.save();
+      ctx.translate(-tearProgress * 15, tearProgress * 10);
+      ctx.rotate(-tearProgress * 0.3);
+      const bagGrad = ctx.createLinearGradient(-25, 0, 0, 0);
+      bagGrad.addColorStop(0, '#6B3410');
+      bagGrad.addColorStop(0.5, '#8B4513');
+      bagGrad.addColorStop(1, '#A0522D');
+      ctx.fillStyle = bagGrad;
+      ctx.fillRect(-25, -60, 25, 120);
+      ctx.restore();
+      
+      // Right half of bag (tearing away)
+      ctx.save();
+      ctx.translate(tearProgress * 15, tearProgress * 8);
+      ctx.rotate(tearProgress * 0.2);
+      const bagGrad2 = ctx.createLinearGradient(0, 0, 25, 0);
+      bagGrad2.addColorStop(0, '#A0522D');
+      bagGrad2.addColorStop(0.5, '#8B4513');
+      bagGrad2.addColorStop(1, '#6B3410');
+      ctx.fillStyle = bagGrad2;
+      ctx.fillRect(0, -60, 25, 120);
+      ctx.restore();
+      
+      // Tear line (jagged)
+      ctx.strokeStyle = '#3a2a1a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -60);
+      for (let y = -60; y < 60; y += 8) {
+        const jag = (Math.random() - 0.5) * 6 * tearProgress;
+        ctx.lineTo(jag, y);
+      }
+      ctx.lineTo(0, 60);
+      ctx.stroke();
+      
+      // Chains (still attached)
+      ctx.strokeStyle = '#888';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -80);
+      ctx.lineTo(0, -120);
+      ctx.stroke();
+      
+      ctx.restore();
+      
+      // Show countdown for new bag
+      if (bag.tearTimer > 60) {
+        const remaining = Math.ceil((360 - bag.tearTimer) / 60);
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(W/2 - 120, H/2 - 20, 240, 40);
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(W/2 - 120, H/2 - 20, 240, 40);
+        ctx.fillStyle = '#ffd166';
+        ctx.font = '10px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('NOVO SACO EM ' + remaining + 's', W/2, H/2 + 5);
+        ctx.restore();
+      }
+      
+      return; // Don't draw normal bag while tearing
+    }
+    
+    ctx.save();
+    ctx.translate(bag.x, bag.y - 120);
+    ctx.rotate(bag.angle);
+    
+    // Bag shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(0, 130, 30, 8, 0, 0, Math.PI*2);
+    ctx.fill();
+    
+    // Bag body (cylinder) - improved with more detail
+    const bagGrad = ctx.createLinearGradient(-25, 0, 25, 0);
+    bagGrad.addColorStop(0, '#6B3410');
+    bagGrad.addColorStop(0.15, '#8B4513');
+    bagGrad.addColorStop(0.35, '#A0522D');
+    bagGrad.addColorStop(0.5, '#B8653A');
+    bagGrad.addColorStop(0.65, '#A0522D');
+    bagGrad.addColorStop(0.85, '#8B4513');
+    bagGrad.addColorStop(1, '#6B3410');
+    ctx.fillStyle = bagGrad;
+    ctx.fillRect(-25, -60, 50, 120);
+    
+    // Bag texture lines (stitching)
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.lineWidth = 1;
+    for (let y = -50; y < 55; y += 12) {
+      ctx.beginPath();
+      ctx.moveTo(-20, y);
+      ctx.lineTo(20, y);
+      ctx.stroke();
+    }
+    // Vertical stitching
+    ctx.beginPath();
+    ctx.moveTo(0, -55);
+    ctx.lineTo(0, 55);
+    ctx.stroke();
+    
+    // Bag top (rounded) - improved
+    const topGrad = ctx.createRadialGradient(0, -60, 0, 0, -60, 25);
+    topGrad.addColorStop(0, '#A0522D');
+    topGrad.addColorStop(1, '#6B3410');
+    ctx.fillStyle = topGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, -60, 25, 8, 0, 0, Math.PI*2);
+    ctx.fill();
+    
+    // Bag bottom (rounded) - improved
+    const botGrad = ctx.createRadialGradient(0, 60, 0, 0, 60, 25);
+    botGrad.addColorStop(0, '#A0522D');
+    botGrad.addColorStop(1, '#6B3410');
+    ctx.fillStyle = botGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 60, 25, 8, 0, 0, Math.PI*2);
+    ctx.fill();
+    
+    // Bag highlight (leather shine)
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+    ctx.fillRect(-20, -50, 8, 40);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(-12, -45, 4, 30);
+    
+    // Bag straps
+    ctx.strokeStyle = '#3a3a3a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-15, -60);
+    ctx.lineTo(-15, -80);
+    ctx.moveTo(15, -60);
+    ctx.lineTo(15, -80);
+    ctx.stroke();
+    
+    // Chain
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -80);
+    ctx.lineTo(0, -120);
+    ctx.stroke();
+    
+    // Hit flash
+    if (bag.hitFlash > 0) {
+      ctx.fillStyle = 'rgba(255, 200, 100, ' + (bag.hitFlash / 10) + ')';
+      ctx.fillRect(-25, -60, 50, 120);
+    }
+    
+    // HP bar
+    ctx.fillStyle = '#333';
+    ctx.fillRect(-30, -75, 60, 6);
+    ctx.fillStyle = '#ff4d5a';
+    ctx.fillRect(-30, -75, 60 * (bag.hp / bag.maxHp), 6);
+    
+    ctx.restore();
+  }
+
+  function updateTrainingBag() {
+    const bag = state.trainingBag;
+    if (!bag) return;
+    
+    // If tearing, skip physics and HP regen
+    if (bag.tearing) {
+      bag.tearTimer++;
+      bag.tearProgress = Math.min(1, bag.tearTimer / 60);
+      
+      // Update stuffing particles
+      for (let i = bag.stuffing.length - 1; i >= 0; i--) {
+        const s = bag.stuffing[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.15;
+        s.vx *= 0.98;
+        s.life--;
+        if (s.life <= 0) bag.stuffing.splice(i, 1);
+      }
+      
+      // After 5 seconds (300 frames after tear), spawn new bag
+      if (bag.tearTimer >= 360) {
+        bag.hp = bag.maxHp;
+        bag.tearing = false;
+        bag.tearTimer = 0;
+        bag.tearProgress = 0;
+        bag.stuffing = [];
+        bag.sway = 0;
+        bag.swayVel = 0;
+        bag.angularVel = 0;
+        bag.angle = 0;
+        bag.x = W/2;
+        bag.hitFlash = 0;
+        spawnFloatText(bag.x, bag.y - 160, 'NOVO SACO!', '#7dff9a');
+        spawnParticles(bag.x, bag.y - 80, 20, '#7dff9a');
+        beep(400, 0.08, 'triangle', 0.02, -20);
+        beep(520, 0.06, 'triangle', 0.015, -40);
+      }
+      return; // Skip physics and hit detection while tearing
+    }
+    
+    // Physics: sway and angular velocity (natural motion)
+    // Sway decay: slower at the start, faster at the end for natural swing
+    bag.swayVel *= 0.88; // slightly slower decay
+    bag.sway += bag.swayVel;
+    // Spring force proportional to displacement, with some damping
+    bag.swayVel -= bag.sway * 0.025; // spring back
+    
+    // Angular velocity decay
+    bag.angularVel *= 0.88; // slower angular decay for more realistic rotation
+    bag.angle += bag.angularVel;
+    bag.angle *= 0.95; // dampen rotation
+    
+    // Clamp sway to natural range (±50 for realistic swing)
+    bag.sway = clamp(bag.sway, -40, 40);
+    bag.angle = clamp(bag.angle, -0.1, 0.1);
+    
+    // Hit flash decay
+    if (bag.hitFlash > 0) bag.hitFlash--;
+    
+    // HP regen when not hit (slow recovery)
+    if (bag.hitFlash <= 0 && bag.hp < bag.maxHp) {
+      bag.hp = Math.min(bag.maxHp, bag.hp + 0.2);
+    }
+    
+    // Tear animation when HP depleted (only if not already tearing)
+    if (bag.hp <= 0 && !bag.tearing) {
+      bag.tearing = true;
+      bag.tearTimer = 0;
+      bag.tearProgress = 0;
+      // Spawn stuffing particles
+      for (let i = 0; i < 30; i++) {
+        bag.stuffing.push({
+          x: bag.x + (Math.random() - 0.5) * 40,
+          y: bag.y - 80 + (Math.random() - 0.5) * 100,
+          vx: (Math.random() - 0.5) * 4,
+          vy: -2 - Math.random() * 4,
+          size: 2 + Math.random() * 4,
+          color: ['#d8d0c0', '#e8e0d0', '#c8c0b0', '#f0e8d8'][Math.floor(Math.random() * 4)],
+          life: 60 + Math.random() * 60
+        });
+      }
+      // Spawn fabric pieces
+      for (let i = 0; i < 15; i++) {
+        bag.stuffing.push({
+          x: bag.x + (Math.random() - 0.5) * 40,
+          y: bag.y - 80 + (Math.random() - 0.5) * 100,
+          vx: (Math.random() - 0.5) * 6,
+          vy: -3 - Math.random() * 5,
+          size: 4 + Math.random() * 6,
+          color: ['#8B4513', '#A0522D', '#6B3410', '#7a3a15'][Math.floor(Math.random() * 4)],
+          life: 80 + Math.random() * 40,
+          isFabric: true
+        });
+      }
+      beep(120, 0.15, 'sawtooth', 0.04, -60);
+      beep(80, 0.12, 'square', 0.03, -80);
+      spawnFloatText(bag.x, bag.y - 160, 'SACO RASGOU!', '#ff4d5a');
+    }
+
+    
+    // Hit detection: check if player's punch hitbox overlaps with bag
+    const p = p1;
+    if (p && p.attack && p.attack.phase === 'active') {
+      const atk = p.attack;
+      const def = atk.def || {};
+      // Dynamic hitbox based on punch type
+      const punchRange = def.range || 80;
+      const punchHeight = def.height === 'body' ? 62 : 92;
+      const hitbox = { x: p.x + (p.facing * (punchRange * 0.6)), y: p.y - punchHeight, w: 50, h: 50 };
+      const bagBox = { x: bag.x - 30, y: bag.y - 180, w: 60, h: 130 };
+      
+      if (hitbox.x < bagBox.x + bagBox.w && hitbox.x + hitbox.w > bagBox.x &&
+          hitbox.y < bagBox.y + bagBox.h && hitbox.y + hitbox.h > bagBox.y) {
+        // Hit! Apply force based on punch type
+        if (!atk._bagHit) {
+          atk._bagHit = true;
+          const power = atk.chargeLevel || 1;
+          const force = (def.dmg || 10) * power * 0.4;
+          
+          // Apply sway based on punch direction and type (improved)
+          const punchType = atk.type || 'jab';
+          let swayMult = 1;
+          let rotMult = 1;
+          let particleColor = '#d8d0c0';
+          let particleCount = 8;
+          
+          if (punchType.includes('hook')) {
+            swayMult = 2.5;
+            rotMult = 3;
+            particleColor = '#ff9a6a';
+            particleCount = 12;
+          } else if (punchType.includes('cross')) {
+            swayMult = 2.2;
+            rotMult = 2;
+            particleColor = '#ffd166';
+            particleCount = 10;
+          } else if (punchType.includes('upper')) {
+            swayMult = 1.8;
+            rotMult = -4;
+            particleColor = '#ff7a86';
+            particleCount = 15;
+          } else if (punchType.includes('body')) {
+            swayMult = 1.2;
+            rotMult = 0.5;
+            particleColor = '#a8d0ff';
+            particleCount = 6;
+          } else {
+            // jab, straight
+            swayMult = 1;
+            rotMult = 0.5;
+            particleColor = '#d8d0c0';
+            particleCount = 8;
+          }
+          
+          bag.swayVel += p.facing * force * swayMult;
+          bag.angularVel += p.facing * force * rotMult * 0.03;
+          
+          bag.hitFlash = 10;
+          // Cap damage per hit to prevent instant depletion
+      const damage = (def.dmg || 5) * 0.5 * power;
+      const maxDamageThisHit = bag.maxHp * 0.2; // max 20% of HP per hit
+      bag.hp = Math.max(0, bag.hp - Math.min(damage, maxDamageThisHit));
+          
+          // Track score
+          state.trainingScore = (state.trainingScore || 0) + Math.round((def.dmg || 5) * power);
+          state.trainingHits = (state.trainingHits || 0) + 1;
+          
+          // Spawn particles with punch-specific color
+          spawnParticles(bag.x, bag.y - 80, particleCount, particleColor);
+          spawnFloatText(bag.x, bag.y - 140, '+' + Math.round((def.dmg || 5) * power), '#ffd166');
+          
+          // SFX based on punch type and power
+          if (power >= 2) {
+            beep(180, 0.08, 'square', 0.025, 60);
+            beep(320, 0.06, 'triangle', 0.02, -40);
+          } else if (power >= 1.5) {
+            beep(250, 0.05, 'square', 0.018, 30);
+          } else {
+            beep(350, 0.03, 'square', 0.012, 15);
+          }
+        }
+      }
+    } else if (p && p.attack) {
+      // Reset hit flag when attack ends
+      if (p.attack.phase !== 'active') p.attack._bagHit = false;
+    } else if (!p || !p.attack) {
+      // Reset hit flag when no attack
+      // (handled by new attack object)
+    }
+    
+    // Apply sway to bag position
+    bag.x = W/2 + bag.sway;
+  }
+
+  // Call updateTrainingBag in tick
+  // (will be called from the tick function)
+
   function drawBackground() {
     if (state.streetMode) { drawStreetBackground(); return; }
+    if (state.mode === 'training') { drawGymBackground(); return; }
     // sky gradient
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#120d1f');
@@ -7287,10 +7939,14 @@
       ctx.restore();
     }
 
-    // shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    // shadow (improved with gradient)
+    const shadowGrad = ctx.createRadialGradient(f.x, GROUND_Y + 8, 0, f.x, GROUND_Y + 8, 38);
+    shadowGrad.addColorStop(0, 'rgba(0,0,0,0.5)');
+    shadowGrad.addColorStop(0.6, 'rgba(0,0,0,0.25)');
+    shadowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = shadowGrad;
     ctx.beginPath();
-    ctx.ellipse(f.x, GROUND_Y + 8, 34, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(f.x, GROUND_Y + 8, 38, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // charged strike visual variation (per punch type)
@@ -11053,21 +11709,57 @@
     clear();
     if (!state.clash && (p1._clashPose || p2._clashPose)) { clearClashPose(p1); clearClashPose(p2); }
     drawBackground();
-    if (!state.streetMode) {
+    if (state.mode !== 'training' && !state.streetMode) {
       drawCornermen();
       drawRingGirl();
       drawCleanupCrew();
     }
-    drawReferee();
+    if (state.mode !== 'training') drawReferee();
 
-    const fighters = [p1, p2].slice().sort((a,b) => a.y - b.y);
+    const fighters = state.mode === 'training' ? [p1] : [p1, p2].slice().sort((a,b) => a.y - b.y);
     for (const f of fighters) drawFighter(f);
-    if (!state.streetMode) drawFrontRopes();
-    drawCrowdTrash();
+    if (state.mode === 'training') drawTrainingBag();
+    if (state.mode !== 'training' && !state.streetMode) drawFrontRopes();
+    if (state.mode !== 'training') drawCrowdTrash();
 
     drawParticles();
     drawFloatTexts();
     drawGetUpUI();
+    
+    // Training mode: show score and hits
+    if (state.mode === 'training') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(10, 10, 200, 50);
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(10, 10, 200, 50);
+      ctx.fillStyle = '#ffd166';
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('SCORE: ' + (state.trainingScore || 0), 20, 30);
+      ctx.fillStyle = '#a8a3b8';
+      ctx.fillText('HITS: ' + (state.trainingHits || 0), 20, 50);
+      ctx.restore();
+    }
+    
+    // Draw PAUSE text in the middle of the screen when paused
+    if (state.paused) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ffd166';
+      ctx.font = 'bold 48px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 8;
+      ctx.fillText('PAUSA', W/2, H/2);
+      ctx.font = '12px "Press Start 2P", monospace';
+      ctx.fillStyle = '#a8a3b8';
+      ctx.fillText('Clique em PAUSA para continuar', W/2, H/2 + 50);
+      ctx.restore();
+    }
     drawIntervalOverlay();
     drawMessages();
     drawCommentaryOverlays();
@@ -12013,10 +12705,29 @@
   }
   function tick(ts) {
     const now = ts || performance.now();
-    const dtMs = clamp(now - (state.lastTime || now), 0, 50); // clamp to avoid jumps
+    const rawDtMs = clamp(now - (state.lastTime || now), 0, 50); // clamp to avoid jumps
+    const speedMult = state.gameSpeed && state.gameSpeed > 1 ? state.gameSpeed : 1; // 1x normal, 2x rápido
     state.lastTime = now;
 
+    // FIXED TIMESTEP: garante velocidade constante independente do refresh rate do monitor
+    const FIXED_DT = 1000 / 60; // 60fps base
+    const effectiveFixedDt = FIXED_DT / speedMult; // 2x = 120fps equivalente
+    state.accumulator = (state.accumulator || 0) + rawDtMs;
+    // Limita acumulador para evitar spiral of death
+    if (state.accumulator > effectiveFixedDt * 3) state.accumulator = effectiveFixedDt * 3;
+
     if (state.running && !state.matchOver) {
+      if (state.accumulator < effectiveFixedDt) {
+        // Não acumulou tempo suficiente - apenas renderiza e retorna
+        updateHud();
+        render();
+        justPressed.clear();
+        requestAnimationFrame(tick);
+        return;
+      }
+      state.accumulator -= effectiveFixedDt;
+      const dtMs = effectiveFixedDt; // Usa timestep fixo para toda a lógica do jogo
+
       if (state.paused) {
         updateHud();
         render();
@@ -12034,7 +12745,7 @@
         state.perfectSlowmoDodgerId = null;
       }
 
-      updateCrowdMood();
+      if (state.mode !== 'training') updateCrowdMood();
 
       // SPECIAL CINEMATIC (9s choreographed multi-angle cutscene)
       if (state.specialCinematic) {
@@ -12146,21 +12857,41 @@
           const perfActive = state.perfectSlowmo > 0 && !!state.perfectSlowmoTargetId;
           const perfSlowFrame = perfActive && (state.perfectSlowmo % 4 !== 0); // alvo em câmera lenta
           const canUpdateFighter = (f) => !(perfActive && perfSlowFrame && f.id === state.perfectSlowmoTargetId);
-          // ONLINE HOST: P2 controlled by guest input
+          // ONLINE HOST: remote fighter controlled by guest input; local side chosen by host
           if (state.mode === 'online' && state.online.role === 'host') {
             state.online._guestFrame = consumeOnlineGuestEdges();
+            state.online._remoteFrame = state.online._guestFrame;
+            const localSide = (state.online.localSide === 'p2') ? 'p2' : 'p1';
+            const localF = (localSide === 'p1') ? p1 : p2;
+            const remoteF = (localSide === 'p1') ? p2 : p1;
+            const localMap = (localSide === 'p1') ? P1_MAP : P2_MAP;
+            if (canUpdateFighter(localF)) updateFighter(localF, remoteF, localMap);
+            else { localF.vx *= 0.85; localF.charging=false; localF.charge=0; localF.punchHold=null; }
+            if (canUpdateFighter(remoteF)) updateFighterOnlineP2(remoteF, localF);
             if (canUpdateFighter(p1)) updateFighter(p1, p2, P1_MAP);
             else { p1.vx *= 0.85; p1.charging=false; p1.charge=0; p1.punchHold=null; }
-            if (canUpdateFighter(p2)) updateFighterOnlineP2(p2, p1);
+            if (state.mode !== 'training' && canUpdateFighter(p2)) updateFighter(p2, p1, P2_MAP);
             else { p2.vx *= 0.85; p2.charging=false; p2.charge=0; p2.punchHold=null; }
-            maybeStartClash();
-            resolveCombat();
+            if (state.mode !== 'training') { maybeStartClash(); resolveCombat(); resolveCombat(); }
             sendNetState();
           } else {
-            if (canUpdateFighter(p1)) updateFighter(p1, p2, P1_MAP);
-            else { p1.vx *= 0.85; p1.charging=false; p1.charge=0; p1.punchHold=null; }
-            if (canUpdateFighter(p2)) updateFighter(p2, p1, P2_MAP);
-            else { p2.vx *= 0.85; p2.charging=false; p2.charge=0; p2.punchHold=null; }
+            // Modo offline ou convidado: respeita o side escolhido pelo host
+            const localSide = (state.online.localSide === 'p2') ? 'p2' : 'p1';
+            const localF = (localSide === 'p1') ? p1 : p2;
+            const remoteF = (localSide === 'p1') ? p2 : p1;
+            const localMap = (localSide === 'p1') ? P1_MAP : P2_MAP;
+            if (canUpdateFighter(localF)) updateFighter(localF, remoteF, localMap);
+            else { localF.vx *= 0.85; localF.charging=false; localF.charge=0; localF.punchHold=null; }
+            if (canUpdateFighter(remoteF)) {
+              // Se é online guest, usa o relay de inputs
+              if ((state.online.role || '').toLowerCase() === 'guest') {
+                updateFighterOnlineP2(remoteF, localF);
+              } else {
+                // LOCAL offline: usa mapas locais
+                const remoteMap = (remoteF.id === 'p2') ? P2_MAP : P1_MAP;
+                updateFighter(remoteF, localF, remoteMap);
+              }
+            } else { remoteF.vx *= 0.85; remoteF.charging=false; remoteF.charge=0; remoteF.punchHold=null; }
             maybeStartClash();
             resolveCombat();
           }
@@ -12189,10 +12920,16 @@
           if (p2.y >= GROUND_Y) { p2.y = GROUND_Y; p2.vy = 0; }
           p1.x = clamp(p1.x, RING_LEFT + 24, RING_RIGHT - 24);
           p2.x = clamp(p2.x, RING_LEFT + 24, RING_RIGHT - 24);
-          if (p1.ko || p1.down) updateFighter(p1, p2, P1_MAP);
-          if (p2.ko || p2.down) {
-            if (state.mode === 'online' && state.online.role === 'host') updateFighterOnlineP2(p2, p1);
-            else updateFighter(p2, p1, P2_MAP);
+          if (state.mode === 'online' && state.online.role === 'host') {
+            const localSide = (state.online.localSide === 'p2') ? 'p2' : 'p1';
+            const localF = (localSide === 'p1') ? p1 : p2;
+            const remoteF = (localSide === 'p1') ? p2 : p1;
+            const localMap = (localSide === 'p1') ? P1_MAP : P2_MAP;
+            if (localF.ko || localF.down) updateFighter(localF, remoteF, localMap);
+            if (remoteF.ko || remoteF.down) updateFighterOnlineP2(remoteF, localF);
+          } else {
+            if (p1.ko || p1.down) updateFighter(p1, p2, P1_MAP);
+            if (state.mode !== 'training' && (p2.ko || p2.down)) updateFighter(p2, p1, P2_MAP);
           }
           // update victory/ko anims during roundOver display
           if (p1 && p1.anim && p1.anim.name) updateAnimPlayer(p1.anim, dtMs, handleAnimEvent);
@@ -12202,6 +12939,7 @@
         }
       }
 
+      if (state.mode === 'training') updateTrainingBag();
       updateHud();
     } else if (state.matchOver) {
       // keep victory animation alive on match end screen
@@ -12277,9 +13015,10 @@
     state.online.serverUrlOnline = cfg.online || suggestedOnlineWs() || '';
     state.online.serverUrl = currentNetUrl();
     const localActive = state.online.netMode === 'local';
+    const side = (state.online.preferredSide === 'p2') ? 'p2' : 'p1';
     setOverlay(
       'ONLINE (SALA)',
-      '<span class="muted">Escolha o modo de servidor. Host cria a sala; convidado entra com o mesmo código.</span><br><br>' +
+      '<span class="muted">Escolha o modo de servidor. Host cria a sala; convidado entra com o mesmo código/link.</span><br><br>' +
       '<div style="display:flex;flex-direction:column;gap:10px;align-items:center;">' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">' +
         '<button id="netModeLocal" style="font-family:inherit;font-size:8px;padding:8px 10px;color:#fff;border:2px solid '+(localActive?'#7dff9a':'#444')+';background:'+(localActive?'#2b4a2f':'#1a1a28')+';cursor:pointer;">LOCAL</button>' +
@@ -12287,9 +13026,18 @@
       '</div>' +
       '<div id="netModeHint" style="font-size:7px;color:#a8a3b8;line-height:1.8;max-width:420px;text-align:center;"></div>' +
       '<label style="font-size:8px;color:#a8a3b8;">SERVIDOR WS<br><input id="netServer" value="'+escapeHtml(state.online.serverUrl)+'" placeholder="ws://localhost:8080 ou wss://seu-servidor" style="margin-top:6px;width:320px;max-width:90vw;padding:10px;background:#0f0f18;color:#fff;border:3px solid #5a5a78;font-family:inherit;font-size:9px;"></label>' +
-      '<label style="font-size:8px;color:#a8a3b8;">CÓDIGO DA SALA<br><input id="netRoom" value="'+escapeHtml(state.online.room||'BOXE1')+'" maxlength="12" style="margin-top:6px;width:320px;max-width:90vw;padding:10px;background:#0f0f18;color:#fff;border:3px solid #5a5a78;font-family:inherit;font-size:9px;text-transform:uppercase;"></label>' +
+      '<label style="font-size:8px;color:#a8a3b8;"><label style="font-size:8px;color:#a8a3b8;">NOME DA SALA<br><input id="netRoomName" value="Sala Pixel Boxe" maxlength="30" style="margin-top:6px;width:320px;max-width:90vw;padding:10px;background:#0f0f18;color:#fff;border:3px solid #5a5a78;font-family:inherit;font-size:9px;"></label>CÓDIGO DA SALA<br><input id="netRoom" value="'+escapeHtml(state.online.room||'BOXE1')+'" maxlength="12" style="margin-top:6px;width:320px;max-width:90vw;padding:10px;background:#0f0f18;color:#fff;border:3px solid #5a5a78;font-family:inherit;font-size:9px;text-transform:uppercase;"></label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;">' +
+        '<span style="font-size:8px;color:#a8a3b8;">SEU LADO (HOST):</span>' +
+        '<button id="netSideBlue" style="font-family:inherit;font-size:8px;padding:8px 10px;color:#fff;border:2px solid '+(side==='p1'?'#6ecbff':'#444')+';background:'+(side==='p1'?'#1e3a5a':'#1a1a28')+';cursor:pointer;">AZUL (P1)</button>' +
+        '<button id="netSideRed" style="font-family:inherit;font-size:8px;padding:8px 10px;color:#fff;border:2px solid '+(side==='p2'?'#ff8a8a':'#444')+';background:'+(side==='p2'?'#5a1e2a':'#1a1a28')+';cursor:pointer;">VERMELHO (P2)</button>' +
+        '<button id="netSpeedNormal" style="font-family:inherit;font-size:8px;padding:8px 10px;color:#fff;border:2px solid #444;background:#1a1a28;cursor:pointer">1x</button>' +
+      '</div>' +
       '<div id="netStatus" style="font-size:8px;color:#ffd166;line-height:1.8;min-height:20px;">'+escapeHtml(state.online.status||'offline')+'</div>' +
-      '<div id="netStats" style="font-size:7px;color:#8de7ff;line-height:1.8;min-height:16px;"></div>' +
+        '<button id="netSpeedFast" style="font-family:inherit;font-size:8px;padding:8px 10px;color:#fff;border:2px solid #444;background:#1a1a28;cursor:pointer">2x</button>' +
+      '<div id="netStats" style="font-size:7px;color:#8de7ff;line-height:1.8;min-height:16px;"></div><div id="gameSpeedDisplay" style="font-size:7px;color:#a8a3b8;line-height:1.8;margin-top:4px;">' + (state.gameSpeed || 1) + 'x</div>' +
+      '<button id="btnShareLink" style="font-family:inherit;font-size:8px;padding:8px 10px;color:#7dff9a;border:2px solid #7dff9a;background:#12281a;cursor:pointer;">COPIAR LINK DE SALA</button>' +
+      '<div id="netRoomDisplay" style="font-size:7px;color:#a8a3b8;line-height:1.8;margin-top:4px;">Sala: <span id="spanRoomName"></span></div>' +
       '</div>',
       [
         { label: 'CRIAR SALA (HOST)', className: 'primary', onClick: () => connectOnline('host') },
@@ -12300,11 +13048,61 @@
     setTimeout(() => {
       const lb = document.getElementById('netModeLocal');
       const ob = document.getElementById('netModeOnline');
+      const sb = document.getElementById('netSideBlue');
+      const sr = document.getElementById('netSideRed');
       if (lb) lb.onclick = () => setNetMode('local');
       if (ob) ob.onclick = () => setNetMode('online');
+      const applySideUI = () => {
+        const s = (state.online.preferredSide === 'p2') ? 'p2' : 'p1';
+        if (sb) { sb.style.borderColor = s==='p1'?'#6ecbff':'#444'; sb.style.background = s==='p1'?'#1e3a5a':'#1a1a28'; }
+        if (sr) { sr.style.borderColor = s==='p2'?'#ff8a8a':'#444'; sr.style.background = s==='p2'?'#5a1e2a':'#1a1a28'; }
+      };
+      if (sb) sb.onclick = () => { state.online.preferredSide = 'p1'; try{localStorage.setItem('pxb_online_side','p1');}catch(e){} applySideUI(); };
+      if (sr) sr.onclick = () => { state.online.preferredSide = 'p2'; try{localStorage.setItem('pxb_online_side','p2');}catch(e){} applySideUI(); };
+      if (document.getElementById('netSpeedNormal')) document.getElementById('netSpeedNormal').onclick = () => { state.gameSpeed = 1; try{localStorage.setItem('pxb_gameSpeed',1);}catch(e){} updateSpeedDisplay(); };
+      if (document.getElementById('netSpeedFast')) document.getElementById('netSpeedFast').onclick = () => { state.gameSpeed = 2; try{localStorage.setItem('pxb_gameSpeed',2);}catch(e){} updateSpeedDisplay(); };
+      const db = document.getElementById('btnPause');
+      if (db) { db.addEventListener('click', togglePause); }
       setNetMode(state.online.netMode);
+      applySideUI();
       refreshNetStats();
+      const sh = document.getElementById('btnShareLink');
+      if (sh) sh.onclick = async () => {
+        const inputRoom = document.getElementById('netRoom');
+        const inputServer = document.getElementById('netServer');
+        if (inputRoom) state.online.room = String(inputRoom.value||'').trim().toUpperCase().slice(0,12) || state.online.room;
+        if (inputServer) state.online.serverUrl = String(inputServer.value||'').trim() || state.online.serverUrl;
+        const url = buildInviteLink();
+        try { await navigator.clipboard.writeText(url); setNetStatus('LINK COPIADO: ' + url); }
+        catch(e) {
+          const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); setNetStatus('LINK COPIADO: ' + url); } catch(_){ setNetStatus('Copie manualmente: ' + url); } ta.remove();
+        }
+      };
     }, 0);
+  }
+
+  function buildInviteLink() {
+    const o = state.online || {};
+    const q = new URLSearchParams();
+    q.set('role', 'guest');
+    q.set('autojoin', '1');
+    q.set('net', o.netMode || 'local');
+    if (o.room) q.set('room', String(o.room).trim().toUpperCase());
+    if (o.serverUrl) q.set('ws', String(o.serverUrl).trim());
+    // O host escolheu esse lado; o convidado ficará com o lado oposto automaticamente.
+    // Incluímos hostSide para debug/consistência (hostSide é o do host).
+    q.set('hostSide', (o.preferredSide === 'p2') ? 'red' : 'blue');
+    q.set('roomName', (o.roomName || 'Sala Pixel Boxe').trim());
+    let base = '';
+    try {
+      if (location.protocol === 'file:') {
+        // arquivo local: link só funciona na mesma máquina/caminho; ainda útil para copiar params
+        base = location.href.split('?')[0];
+      } else {
+        base = location.origin + location.pathname;
+      }
+    } catch(_) { base = 'index.html'; }
+    return base + '?' + q.toString();
   }
 
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
@@ -12377,6 +13175,22 @@
     state.online.serverUrl = serverUrl;
     state.online.room = room;
     state.online.role = role;
+    state.online.hostSide = (state.online.hostSide === 'p2' || state.online.preferredSide === 'p2') ? 'p2' : 'p1';
+    // se URL explicitou hostSide, honrar
+    try {
+      const q = new URLSearchParams(location.search||'');
+      const hs = String(q.get('hostSide')||q.get('hostside')||'').toLowerCase();
+      if (hs === 'red' || hs === 'p2' || hs === 'vermelho') state.online.hostSide = 'p2';
+      if (hs === 'blue' || hs === 'p1' || hs === 'azul') state.online.hostSide = 'p1';
+    } catch(_){}
+    if (role === 'host') {
+      state.online.localSide = state.online.hostSide;
+      state.online.remoteSide = state.online.hostSide === 'p1' ? 'p2' : 'p1';
+    } else {
+      // guest = oposto do hostSide (default host=p1 => guest=p2)
+      state.online.localSide = state.online.hostSide === 'p1' ? 'p2' : 'p1';
+      state.online.remoteSide = state.online.hostSide;
+    }
     state.online.stats = { sent: 0, recv: 0, stateRecv: 0, inputRecv: 0, drops: 0, pongRecv: 0 };
     state.online.pingSeq = 0; state.online.rtt = null; state.online.ping = null;
     state.online.inputSeq = 0; state.online.lastAppliedInputSeq = -1; state.online.lastStateSeq = -1; state.online.stateSeq = 0;
@@ -12391,7 +13205,7 @@
 
     ws.onopen = () => {
       setNetStatus(role === 'host' ? 'Conectado. Criando sala ' + room + '...' : 'Conectado. Entrando na sala ' + room + '...');
-      ws.send(JSON.stringify({ type: role === 'host' ? 'create' : 'join', room }));
+      ws.send(JSON.stringify({ type: role === 'host' ? 'create' : 'join', room, roomName: document.getElementById('netRoomName').value.trim() || 'Sala Pixel Boxe', hostSide: state.online.hostSide }));
       startNetPing();
     };
     ws.onmessage = (ev) => {
@@ -12443,7 +13257,8 @@
     if (msg.type === 'created') {
       state.online.enabled = true;
       state.online.role = 'host';
-      setNetStatus('Sala ' + msg.room + ' criada. Aguardando oponente...');
+      const invite = buildInviteLink();
+      setNetStatus('Sala ' + msg.room + ' criada. Envie este link ao outro jogador: ' + invite);
       modePill.textContent = 'ONLINE ' + (state.online.netMode === 'online' ? 'WEB' : 'LOCAL') + ' (HOST)';
       return;
     }
@@ -12456,12 +13271,46 @@
     }
     if (msg.type === 'peer_joined') {
       setNetStatus('Oponente conectado! Sincronizando...');
-      // host envia ping imediato para medir latência
-      try { const ws=state.online.ws; if(ws&&ws.readyState===1){ const id=++state.online.pingSeq; ws.send(JSON.stringify({type:'ping',id,t:performance.now()})); state.online.stats.sent++; } } catch(_){}
+      // host envia side + ping imediato
+      try {
+        const ws=state.online.ws;
+        if(ws&&ws.readyState===1){
+          ws.send(JSON.stringify({type:'side', hostSide: state.online.hostSide || 'p1', room: state.online.room }));
+          state.online.stats.sent++;
+          const id=++state.online.pingSeq; ws.send(JSON.stringify({type:'ping',id,t:performance.now()})); state.online.stats.sent++;
+        }
+      } catch(_){}
+      return;
+    }
+    if (msg.type === 'side') {
+      // guest recebe qual lado o host escolheu
+      const hs = (msg.hostSide === 'p2' || msg.hostSide === 'red' || msg.hostSide === 'vermelho') ? 'p2' : 'p1';
+      state.online.hostSide = hs;
+      if (state.online.role === 'guest') {
+        state.online.localSide = (hs === 'p1') ? 'p2' : 'p1';
+        state.online.remoteSide = hs;
+      } else if (state.online.role === 'host') {
+        // eco/consistência
+        state.online.localSide = hs;
+        state.online.remoteSide = (hs === 'p1') ? 'p2' : 'p1';
+      }
+      // se já iniciou, atualiza labels
+      if (state.mode === 'online' && state.running) {
+        const side = state.online.localSide;
+        const localName = side === 'p1' ? 'VOCÊ (AZUL)' : 'VOCÊ (VERMELHO)';
+        const remoteName = side === 'p1' ? 'OPONENTE (VERMELHO)' : 'OPONENTE (AZUL)';
+        p1NameEl.textContent = side === 'p1' ? localName : remoteName;
+        p2NameEl.textContent = side === 'p2' ? localName : remoteName;
+        modePill.textContent = 'ONLINE ' + (state.online.netMode === 'online' ? 'WEB' : 'LOCAL') + ' (' + (side==='p1'?'AZUL (P1)':'VERMELHO (P2)') + ')';
+      }
       return;
     }
     if (msg.type === 'start') {
       setNetStatus('Luta iniciada! Sala ' + (msg.room || state.online.room));
+      // host reforça o side no start
+      if (state.online.role === 'host') {
+        try { const ws=state.online.ws; if(ws&&ws.readyState===1){ ws.send(JSON.stringify({type:'side', hostSide: state.online.hostSide || 'p1', room: state.online.room })); state.online.stats.sent++; } } catch(_){}
+      }
       startOnlineMatch();
       return;
     }
@@ -12471,6 +13320,49 @@
       state.running = false;
       state.online.enabled = false;
       showMenu();
+      return;
+    }
+    // Pause request from opponent
+    if (msg.type === 'pause_request') {
+      if (state.online.pauseRequestPending) return; // já há um pedido pendente
+      showPauseConsentNotification(msg.from);
+      return;
+    }
+    // Pause response from opponent
+    if (msg.type === 'pause_response') {
+      state.online.pauseRequestPending = false;
+      if (msg.accepted) {
+        state.paused = true;
+        syncMobilePauseBtn();
+        setOverlay('PAUSADO', '<span class="muted">Jogo pausado por acordo dos dois jogadores.</span>', [
+          { label: 'RETOMAR', className: 'primary', onClick: () => { 
+            if (state.paused) { 
+              state.paused = false; 
+              syncMobilePauseBtn(); 
+              const ws = state.online.ws;
+              if (ws && ws.readyState === 1) {
+                ws.send(JSON.stringify({ type: 'resume_request', from: state.online.role }));
+                state.online.stats.sent++;
+              }
+            } 
+            hideOverlay(); 
+          }},
+          { label: 'CONTROLES', className: 'blue', onClick: () => { state.paused = false; syncMobilePauseBtn(); showControlsMenu('p1'); } },
+          { label: 'MENU PRINCIPAL', className: '', onClick: () => { state.paused = false; syncMobilePauseBtn(); showMenu(); } }
+        ]);
+        setNetStatus('Pause aceito. Jogo pausado.');
+      } else {
+        setNetStatus('Pedido de pause recusado pelo oponente.');
+      }
+      return;
+    }
+    // Resume request from opponent
+    if (msg.type === 'resume_request') {
+      // Auto-accept resume (both players can resume)
+      state.paused = false;
+      syncMobilePauseBtn();
+      hideOverlay();
+      setNetStatus('Jogo retomado.');
       return;
     }
     if (msg.type === 'input' && state.online.role === 'host') {
@@ -12529,9 +13421,14 @@
     state.online.enabled = true;
     resetMatch('online');
     const netLabel = (state.online.netMode === 'online' ? 'WEB' : 'LOCAL');
-    modePill.textContent = 'ONLINE ' + netLabel + ' (' + (state.online.role === 'host' ? 'HOST' : 'GUEST') + ')';
-    p2NameEl.textContent = 'OPONENTE ONLINE';
-    addLog('Partida online iniciada (' + state.online.role + ', ' + netLabel + ', ping ' + (state.online.rtt!=null?Math.round(state.online.rtt)+'ms':'--') + ').', 'sys');
+    const side = state.online.localSide || (state.online.role === 'host' ? 'p1' : 'p2');
+    const sideLabel = side === 'p1' ? 'AZUL (P1)' : 'VERMELHO (P2)';
+    modePill.textContent = 'ONLINE ' + netLabel + ' (' + sideLabel + ')';
+    const localName = side === 'p1' ? 'VOCÊ (AZUL)' : 'VOCÊ (VERMELHO)';
+    const remoteName = side === 'p1' ? 'OPONENTE (VERMELHO)' : 'OPONENTE (AZUL)';
+    p1NameEl.textContent = side === 'p1' ? localName : remoteName;
+    p2NameEl.textContent = side === 'p2' ? localName : remoteName;
+    addLog('Partida online iniciada (' + (state.online.role||'?') + ', ' + sideLabel + ', ' + netLabel + ', ping ' + (state.online.rtt!=null?Math.round(state.online.rtt)+'ms':'--') + ').', 'sys');
   }
 
   function keyIsDown(k) { return keys.has(String(k||'').toLowerCase()); }
@@ -12891,6 +13788,19 @@
     createFighters();
     updateHud();
     showMenu();
+    // Auto-join por link (?room=...&role=guest&ws=...&autojoin=1)
+    try {
+      const o = state.online;
+      if (o && o.autoJoin && o.autoRole) {
+        showOnlineMenu();
+        setNetStatus('Link detectado: entrando como ' + (o.autoRole === 'host' ? 'HOST' : 'CONVIDADO') + ' na sala ' + (o.room || '') + '...');
+        setTimeout(() => { try { connectOnline(o.autoRole); } catch(e){ setNetStatus('Falha ao auto-conectar: ' + (e && e.message ? e.message : e)); } }, 250);
+      } else if (o && (o.room || o.autoRole || (location.search && /[?&](room|ws|server|role|autojoin)=/.test(location.search)))) {
+        // Apenas preenche o menu para facilitar
+        showOnlineMenu();
+        if (o.room) setNetStatus('Sala detectada pelo link: ' + o.room + '. Escolha CRIAR SALA ou ENTRAR NA SALA.');
+      }
+    } catch(e) { console.warn('autoJoin falhou', e); }
     requestAnimationFrame(tick);
   }
 
